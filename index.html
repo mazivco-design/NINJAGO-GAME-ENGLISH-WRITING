@@ -7,10 +7,9 @@
     
     <style>
         @font-face {
-            font-family: 'GveretLevin';
-            src: url('./GveretLevinAlefAlefAlef-Regular.woff2') format('woff2'),
-                 url('./GveretLevinAlefAlefAlef-Regular.woff') format('woff'),
-                 url('./GveretLevinAlefAlefAlef-Regular.otf') format('opentype');
+            font-family: 'Andika'; /* [אנגלית] פונט ללימוד קריאה (SIL Open Font License) */
+            src: url('./Andika-Regular.woff2') format('woff2'),
+                 url('./Andika-Regular.woff') format('woff');
             font-weight: normal;
             font-style: normal;
         }
@@ -230,7 +229,7 @@
         }
 
         .notebook-text {
-            font-family: 'GveretLevin', Arial, sans-serif !important;
+            font-family: 'Andika', Arial, sans-serif !important;
             font-size: clamp(60px, 10vw, 110px); 
             line-height: 1;
             text-align: center;
@@ -248,7 +247,7 @@
         /* [תיקון 10] טרייסינג: פונט ואזור כתיבה גדולים יותר. משפט ארוך נשבר לשתי שורות (ראה fitFadedText) */
         #fadedText { color: rgba(0, 0, 0, 0.15); pointer-events: none; font-size: clamp(80px, 14vw, 150px); z-index: 3; }
         #fadedText .trace-line { position: relative; line-height: 1; white-space: nowrap; text-align: center; width: 100%; }
-        #fadedText .trace-line::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0.2em; border-bottom: 4px solid var(--notebook-bottom); z-index: -1; }
+        #fadedText .trace-line::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0.03em; /* [אנגלית] שורת הבסיס של Andika */ border-bottom: 4px solid var(--notebook-bottom); z-index: -1; }
         .tracing-mode .notebook-line { display: none; }
         /* [תיקון 6] בתרגיל הקלדה השדה כותב בפונט רגיל (לא בכתב היד של הטרייסינג) */
         #keyboardInput { color: #000; font-family: Arial, sans-serif !important; pointer-events: none; } /* [תיקון 12] השדה לתצוגה בלבד, ההקלדה במקלדת שבדף */
@@ -286,6 +285,21 @@
         .kb-wide { flex: 1.8 1 0; }
         .kb-space { flex: 6 1 0; }
         .kb-back { background: #ffcdd2; }
+        /* [אנגלית] מסך שאלה */
+        #qPanel { position: absolute; inset: 0; z-index: 8; background: #fafafa; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 8px; direction: rtl; }
+        .q-title { font-size: clamp(22px, 3vw, 30px); font-weight: bold; color: #1565c0; }
+        .q-word { font-family: 'Andika', Arial, sans-serif; font-size: clamp(44px, 6vw, 70px); line-height: 1.1; color: #263238; display: flex; align-items: center; gap: 12px; }
+        .q-blank { display: inline-block; min-width: 0.8em; text-align: center; border-bottom: 5px solid #ffb300; color: #ffb300; }
+        .q-blank.q-filled { color: #2e7d32; border-color: #2e7d32; }
+        .q-say { font-size: 30px; width: 60px; height: 60px; border-radius: 50%; border: none; background: #43a047; color: #fff; cursor: pointer; flex: none; }
+        .q-opts { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+        .q-opt { font-family: 'Andika', Arial, sans-serif; font-size: clamp(34px, 5vw, 56px); min-width: 120px; padding: 6px 22px; border-radius: 14px; border: 3px solid #90a4ae; background: #fff; color: #263238; cursor: pointer; touch-action: manipulation; }
+        .q-opt.q-he { font-family: Arial, sans-serif; font-size: clamp(26px, 3.6vw, 40px); }
+        .q-opt.q-right { background: #43a047; border-color: #2e7d32; color: #fff; }
+        .q-opt.q-wrong { background: #ffcdd2; border-color: #e53935; color: #b71c1c; animation: qshake 0.4s; }
+        @keyframes qshake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+        #qCaption { position: absolute; top: 6px; right: 10px; z-index: 7; font-size: 20px; color: #455a64; background: rgba(255,255,255,0.85); padding: 2px 10px; border-radius: 8px; }
+        #lettersBox .on { background: #1565c0; color: #fff; }
         .kb-shift.on { background: #90caf9; border-color: #1565c0; } /* [אנגלית] מקש אות גדולה פעיל */
         /* [אנגלית] אזור הכתיבה והמשפט שהילד בודק נכתבים משמאל לימין */
         #notebookArea, #selfCheckText { direction: ltr; }
@@ -620,7 +634,7 @@
                         <label for="agMaxGap">שקט שנחשב סוף דיבור (שניות)</label><input type="number" id="agMaxGap" min="0" max="10" step="0.1">
                         <label for="agJoin">לחבר שורות עד סימן פיסוק</label><input type="checkbox" id="agJoin" style="width:28px;height:28px;">
                         <label for="agType">סוג תרגיל לסצנות חדשות</label>
-                        <select id="agType"><option value="typing">⌨️ הקלדה</option><option value="tracing">✏️ טרייסינג</option><option value="freewrite">✍️ כתיבה חופשית</option><option value="vector">✈️ אותיות עם נקודת התחלה</option></select>
+                        <select id="agType"><option value="mixed">🎲 שאלות מעורבות</option><option value="firstletter">🔤 באיזו אות מתחיל</option><option value="heard">👂 מה שמעת</option><option value="meaning">💬 מה זה אומר</option><option value="traceletter">✍️ כתיבת אות</option><option value="typing">⌨️ הקלדה</option><option value="tracing">✏️ טרייסינג</option><option value="freewrite">✍️ כתיבה חופשית</option><option value="vector">✈️ אותיות עם נקודת התחלה</option></select>
                         <label for="agShow">סצנות חדשות יהיו</label>
                         <select id="agShow"><option value="off">כבויות (לבחירה שלי)</option><option value="on">פעילות</option></select>
                     </div>
@@ -678,6 +692,11 @@
                             <input type="radio" name="taskType" id="typeVector" value="vector"> 
                             <label for="typeVector">✈️ אותיות עם נקודת התחלה (מסלול מונחה)</label>
                         </div>
+                        <div style="margin-top: 8px;"><input type="radio" name="taskType" id="typeMixed" value="mixed"> <label for="typeMixed">🎲 שאלות מעורבות</label></div>
+                        <div style="margin-top: 8px;"><input type="radio" name="taskType" id="typeFirst" value="firstletter"> <label for="typeFirst">🔤 באיזו אות מתחיל</label></div>
+                        <div style="margin-top: 8px;"><input type="radio" name="taskType" id="typeHeard" value="heard"> <label for="typeHeard">👂 מה שמעת</label></div>
+                        <div style="margin-top: 8px;"><input type="radio" name="taskType" id="typeMeaning" value="meaning"> <label for="typeMeaning">💬 מה זה אומר</label></div>
+                        <div style="margin-top: 8px;"><input type="radio" name="taskType" id="typeTraceLetter" value="traceletter"> <label for="typeTraceLetter">✍️ כתיבת אות</label></div>
                     </div>
                     
                     <div style="margin-top: 10px;">
@@ -702,6 +721,7 @@
                     <div style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; background: #fff; padding: 8px; border: 1px solid #ddd; border-radius: 8px;">
                         <span style="font-weight: bold;">החלף סוג תרגיל:</span>
                         <select id="bulkType" style="width: auto; margin-top: 0; padding: 8px;">
+                            <option value="mixed">🎲 שאלות מעורבות</option><option value="firstletter">🔤 באיזו אות מתחיל</option><option value="heard">👂 מה שמעת</option><option value="meaning">💬 מה זה אומר</option><option value="traceletter">✍️ כתיבת אות</option>
                             <option value="typing">⌨️ הקלדה</option>
                             <option value="tracing">✏️ טרייסינג</option>
                             <option value="freewrite">✍️ כתיבה חופשית</option>
@@ -709,6 +729,19 @@
                         </select>
                         <label style="cursor: pointer;"><input type="checkbox" id="bulkOnlyActive" style="transform: scale(1.3); margin-left: 6px;"> רק פעילות</label>
                         <button class="btn-action btn-small" onclick="applyBulkType()">החל</button>
+                    </div>
+
+                    <!-- [אנגלית] האותיות שהילד מכיר: שאלות "באיזו אות מתחיל" ו"כתיבת אות" משתמשות רק בהן -->
+                    <div id="lettersBox" style="margin-bottom: 12px; background: #fff; padding: 8px; border: 1px solid #ddd; border-radius: 8px;">
+                        <div style="font-weight: bold; margin-bottom: 6px;">🔤 אותיות לתרגול</div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+                            <button class="btn-nav btn-small" data-group="1" onclick="setLettersGroup(1)">קבוצה 1</button>
+                            <button class="btn-nav btn-small" data-group="2" onclick="setLettersGroup(2)">עד קבוצה 2</button>
+                            <button class="btn-nav btn-small" data-group="3" onclick="setLettersGroup(3)">עד קבוצה 3</button>
+                            <button class="btn-nav btn-small" data-group="4" onclick="setLettersGroup(4)">עד קבוצה 4</button>
+                            <button class="btn-nav btn-small" data-group="0" onclick="setLetters('')">כל האותיות</button>
+                        </div>
+                        <input type="text" id="lettersInput" dir="ltr" placeholder="כל האותיות" onchange="setLetters(this.value)" style="margin-top:0;" autocomplete="off" autocorrect="off" spellcheck="false">
                     </div>
 
                     <!-- [תיקון 36] הועבר מלשונית "מערכת" -->
@@ -812,6 +845,8 @@
             <div id="typedDisplay" class="notebook-text hidden" dir="ltr"></div>
             <input type="text" id="keyboardInput" style="position:absolute; left:-9999px; opacity:0; pointer-events:none;" tabindex="-1" readonly inputmode="none" aria-hidden="true" autocomplete="off" autocorrect="off" spellcheck="false">
             <div id="hintBox" class="hidden"></div>
+            <div id="qPanel" class="hidden"></div>
+            <div id="qCaption" class="hidden"></div>
         </div>
 
         <!-- [תיקון 12] מקלדת עברית קבועה בתוך הדף (בתרגיל הקלדה), במקום מקלדת האייפד. נבנית בסקריפט -->
@@ -1446,7 +1481,11 @@
 
         if (editId) {
             const idx = scenes.findIndex(s => s.id === sceneObj.id);
-            if (idx > -1) scenes[idx] = sceneObj;
+            if (idx > -1) {
+                const old = scenes[idx]; // [אנגלית] שומרים את המילה שנבחרה לשאלה אם היא עדיין במשפט
+                if (old.qword && sceneWordList(text).some(w => w.toLowerCase() === old.qword.toLowerCase())) { sceneObj.qword = old.qword; if (old.qhe) sceneObj.qhe = old.qhe; }
+                scenes[idx] = sceneObj;
+            }
         } else { scenes.push(sceneObj); }
         
         saveData();
@@ -1516,7 +1555,7 @@
         tempEnd = s.end;
         updateTimeDisplay();
         document.getElementById('sceneText').value = s.text;
-        document.getElementById({ typing: 'typeTyping', tracing: 'typeTracing', freewrite: 'typeFree', vector: 'typeVector' }[sceneType(s)]).checked = true;
+        (document.querySelector('input[name="taskType"][value="' + sceneType(s) + '"]') || document.getElementById('typeTracing')).checked = true;
         document.getElementById('chkShowInGame').checked = s.show;
         document.getElementById('editSceneId').value = s.id;
         renderWordSplitter(s); // [תיקון 39]
@@ -1600,6 +1639,7 @@
                                     <strong>סצנה ${i+1}:</strong> ${formatTimePrecise(s.start)} - ${formatTimePrecise(s.end)}<br> 
                                     <span class="scene-words" style="font-size:18px;">${sceneWordsHtml(s)}</span> <br> 
                                     <select onchange="setSceneTypeById(${s.id}, this.value)" style="width:auto; margin-top:2px; padding:3px 6px; font-size:14px;">${typeOptionsHtml(sceneType(s))}</select>
+                                    ${qWordInfoHtml(s)}
                                     ${reportHtml}
                                 </div>
                                 <div style="display: flex; flex-direction: column; gap: 5px; align-items: flex-end;">
@@ -1853,14 +1893,41 @@
         // [תיקון 24] סוג התרגיל. אחרי "לא נכון" בכתיבה חופשית הסצנה הופכת זמנית לטרייסינג (תרגול)
         let baseType = sceneType(scene);
         if (baseType === 'vector' && vfWordsOf(scene.text).length === 0) baseType = 'tracing'; // [תיקון 34] אין אותיות עם מסלול במשפט: טרייסינג רגיל
+        // [אנגלית] שאלות: בוחרים סוג ומילה. אם אין מילה מתאימה בכלל, חוזרים לטרייסינג של המשפט
+        activeQ = null;
+        hideQPanel();
+        let q = null;
+        if (isQType(baseType)) {
+            q = resolveQ(scene, baseType);
+            if (q) { q.sceneId = scene.id; baseType = q.type; }
+            else { baseType = 'tracing'; activeQ = { type: 'tracing', sceneId: scene.id, fallback: true }; }
+        }
         vfStop();
         if (practice && practice.sceneId !== scene.id) practice = null;
         const type = (practice && practice.sceneId === scene.id) ? 'tracing' : baseType;
         if (!(opts && opts.keepRecord)) newRecord(scene, baseType); // [תיקון 25] רשומה חדשה בדוח
+        const qExpected = (q && type === baseType) ? setupQuestion(q) : null;
+        if (qExpected && currentRecord) { currentRecord.expected = qExpected; currentRecord.sentence = scene.text; saveRecord(); }
 
-        if (type === 'tracing') {
+        if (type === 'firstletter' || type === 'heard' || type === 'meaning') {
+            faded.classList.add('hidden');
+            canvasEl.classList.add('hidden');
+            typedEl.classList.add('hidden');
+            clearBtn.classList.add('hidden');
+            eraserBtn.classList.add('hidden');
+            hintBtn.classList.add('hidden');
+            document.getElementById('btnDoneWriting').classList.add('hidden'); // התשובה הנכונה היא ההצלחה
+            keyboardEl.classList.add('hidden');
+            appContainer.classList.remove('typing-task');
+            areaEl.classList.remove('tracing-mode');
+            areaEl.style.height = '300px';
+            setTimeout(layoutGame, 50);
+        } else if (type === 'tracing' || type === 'traceletter') {
             // [תיקון 10] הטקסט נשמר כאן, ו-fitFadedText בונה ממנו שורה אחת או שתיים בגודל הגדול ביותר שנכנס
-            faded.dataset.text = scene.text;
+            // [אנגלית] בכתיבת אות: האות הגדולה והקטנה, והמילה מופיעה בפינה
+            const cap = document.getElementById('qCaption');
+            if (type === 'traceletter') { cap.textContent = q.word[0].toLowerCase() + '  כמו  ' + q.word; cap.setAttribute('dir', 'rtl'); cap.classList.remove('hidden'); }
+            faded.dataset.text = type === 'traceletter' ? (q.word[0].toUpperCase() + ' ' + q.word[0].toLowerCase()) : scene.text;
             faded.dataset.lines = '';
             faded.classList.remove('hidden');
             canvasEl.classList.remove('hidden');
@@ -1874,7 +1941,7 @@
             fitFadedText();
             setTimeout(() => { resizeCanvas(); layoutGame(); }, 50); // השהיה קלה לחישוב מדויק של המסך למניעת תקיעת העט
             // [תיקון 7] מחכים לטעינת הפונט ואז מתאימים שוב את גודל הטקסט
-            if (document.fonts && document.fonts.load) { document.fonts.load("40px GveretLevin", scene.text).then(() => { fitFadedText(); layoutGame(); }).catch(() => {}); }
+            if (document.fonts && document.fonts.load) { document.fonts.load("40px Andika", faded.dataset.text).then(() => { fitFadedText(); layoutGame(); }).catch(() => {}); }
         } else if (type === 'vector') {
             // [תיקון 34] אותיות עם נקודת התחלה: אזור הכתיבה לבן, האותיות דהויות ונצבעות בכחול לאורך המסלול
             faded.classList.add('hidden');
@@ -2058,7 +2125,7 @@
             const g = mk();
             const gCtx = g.getContext('2d');
             [gCtx, aCtx].forEach(c => {
-                c.font = fontPx + "px 'GveretLevin', Arial";
+                c.font = fontPx + "px 'Andika', Arial";
                 c.direction = 'ltr';
                 c.textAlign = 'center';
                 c.textBaseline = 'alphabetic';
@@ -2144,11 +2211,13 @@
         const scene = getActiveScenes()[currentGameIndex];
         const type = currentTaskType();
 
-        if (type === 'tracing') {
+        if (type === 'firstletter' || type === 'heard' || type === 'meaning') return; // [אנגלית] עונים בלחיצה על תשובה
+        if (type === 'tracing' || type === 'traceletter') {
             const ok = validateTracing();
             recordAttempt({ ok: ok, img: practice ? null : captureCanvasImage(), practice: !!practice });
             if (ok) {
                 finishRecord('correct');
+                if (type === 'traceletter') verifyPassedFor = scene.id; // [אנגלית] אין בדיקה מול הכתובית באות בודדת
                 rewardAndPlayFullVideo();
             } else {
                 showGameMessage("נסה שוב", "נראה שפספסת קצת... נסה לעבור שוב על האותיות בתוך הקווים! ✏️");
@@ -2261,7 +2330,7 @@
         const base = parseFloat(window.getComputedStyle(faded).fontSize);
         const maxWidth = area.clientWidth * 0.94;
         const mctx = document.createElement('canvas').getContext('2d');
-        mctx.font = base + "px 'GveretLevin', Arial";
+        mctx.font = base + "px 'Andika', Arial";
         mctx.direction = 'ltr';
         const widthOf = (s) => mctx.measureText(s).width;
 
@@ -2869,13 +2938,256 @@
         alert(total ? ('בוצעו ' + total + ' החלפות (בכתוביות ובסצנות).') : 'לא נמצאו מילים להחלפה.');
     }
 
+
+    // ================= [אנגלית] שאלות לילד שעוד לא קורא: אות פותחת, מה שמעת, מה זה אומר, כתיבת אות =================
+    // הסרטון ממשיך רק אחרי תשובה נכונה (כמו בשאר התרגילים). המילה לשאלה נבחרת אוטומטית מהמשפט של הסצנה,
+    // וההורה יכול לבחור מילה אחרת ברשימת הסצנות.
+    const Q_TYPES = ['firstletter', 'heard', 'meaning', 'traceletter'];
+    const LETTERS_KEY = 'ninjagoEnLetters';
+    const LETTER_GROUPS = ['abegnp', 'cdhsmt', 'fiokrw', 'lujvyx', 'qz']; // סדר הקבוצות בקורס (רק אותיות בודדות)
+    const ALPHABET = 'abcdefghijklmnopqrstuvwxyz';
+    const Q_STOP = new Set('a an the to of and or is are am was were be been it its in on at by for with as i you he she we they me my your his her our their this that these those do does did not no yes so but if then there here what who how why when where can will just all up out oh hey okay ok us him them get got let has have had would could should'.split(' '));
+    // מילון קטן: מילים נפוצות בסדרות ילדים ובנינג'אגו
+    const EN_HE = {
+        ninja:'נינג׳ה', master:'מאסטר', dragon:'דרקון', snake:'נחש', sword:'חרב', weapon:'נשק', power:'כוח', fire:'אש', ice:'קרח', water:'מים', earth:'אדמה',
+        lightning:'ברק', energy:'אנרגיה', element:'יסוד', golden:'זהוב', gold:'זהב', green:'ירוק', red:'אדום', blue:'כחול', black:'שחור', white:'לבן',
+        yellow:'צהוב', purple:'סגול', orange:'כתום', pink:'ורוד', brown:'חום', gray:'אפור', silver:'כסף', color:'צבע',
+        go:'לך', come:'בוא', run:'לרוץ', jump:'לקפוץ', fight:'להילחם', fly:'לעוף', stop:'עצור', look:'תסתכל', see:'לראות', help:'עזרה', hide:'להתחבא',
+        catch:'לתפוס', hit:'להכות', kick:'בעיטה', throw:'לזרוק', climb:'לטפס', fall:'ליפול', win:'לנצח', lose:'להפסיד', play:'לשחק', eat:'לאכול', drink:'לשתות',
+        sleep:'לישון', sit:'לשבת', stand:'לעמוד', open:'לפתוח', close:'לסגור', find:'למצוא', take:'לקחת', give:'לתת', make:'לעשות', build:'לבנות', break:'לשבור',
+        hold:'להחזיק', wait:'לחכות', listen:'להקשיב', talk:'לדבר', say:'להגיד', tell:'לספר', know:'לדעת', think:'לחשוב', want:'לרצות', need:'צריך', like:'אוהב',
+        love:'אהבה', hate:'שונא', remember:'לזכור', forget:'לשכוח', learn:'ללמוד', train:'להתאמן', protect:'להגן', save:'להציל', attack:'מתקפה', destroy:'להרוס',
+        escape:'לברוח', follow:'לעקוב', move:'לזוז', turn:'להסתובב', push:'לדחוף', pull:'למשוך', ride:'לרכוב', drive:'לנהוג', swim:'לשחות', walk:'ללכת', fix:'לתקן',
+        friend:'חבר', friends:'חברים', team:'צוות', brother:'אח', sister:'אחות', father:'אבא', mother:'אמא', dad:'אבא', mom:'אמא', son:'בן', boy:'ילד', girl:'ילדה',
+        man:'איש', woman:'אישה', king:'מלך', queen:'מלכה', prince:'נסיך', princess:'נסיכה', teacher:'מורה', student:'תלמיד', hero:'גיבור', enemy:'אויב', villain:'נבל',
+        army:'צבא', warrior:'לוחם', robot:'רובוט', ghost:'רוח רפאים', monster:'מפלצת', spider:'עכביש', bird:'ציפור', dog:'כלב', cat:'חתול', fish:'דג', horse:'סוס',
+        city:'עיר', village:'כפר', house:'בית', home:'בית', temple:'מקדש', school:'בית ספר', island:'אי', mountain:'הר', forest:'יער', sea:'ים', sky:'שמיים', sun:'שמש',
+        moon:'ירח', star:'כוכב', world:'עולם', land:'ארץ', road:'דרך', way:'דרך', door:'דלת', wall:'קיר', tower:'מגדל', bridge:'גשר', cave:'מערה', ship:'ספינה', boat:'סירה',
+        car:'מכונית', bike:'אופניים', tree:'עץ', rock:'סלע', stone:'אבן', sand:'חול', snow:'שלג', rain:'גשם', wind:'רוח', storm:'סערה', light:'אור', dark:'חושך',
+        day:'יום', night:'לילה', time:'זמן', today:'היום', tomorrow:'מחר', now:'עכשיו', again:'שוב', always:'תמיד', never:'אף פעם', soon:'בקרוב', later:'אחר כך',
+        big:'גדול', small:'קטן', little:'קטן', tall:'גבוה', long:'ארוך', short:'קצר', fast:'מהר', slow:'לאט', strong:'חזק', weak:'חלש', hot:'חם', cold:'קר', new:'חדש',
+        old:'ישן', good:'טוב', bad:'רע', best:'הכי טוב', great:'נהדר', cool:'מגניב', happy:'שמח', sad:'עצוב', angry:'כועס', scared:'מפחד', afraid:'מפחד', brave:'אמיץ',
+        ready:'מוכן', right:'נכון', wrong:'לא נכון', true:'אמת', easy:'קל', hard:'קשה', dangerous:'מסוכן', safe:'בטוח', evil:'רשע', smart:'חכם', funny:'מצחיק',
+        beautiful:'יפה', alone:'לבד', together:'ביחד', first:'ראשון', last:'אחרון', next:'הבא', one:'אחת', two:'שתיים', three:'שלוש', four:'ארבע', five:'חמש',
+        six:'שש', seven:'שבע', eight:'שמונה', nine:'תשע', ten:'עשר', many:'הרבה', more:'עוד', everyone:'כולם', nothing:'כלום', something:'משהו', everything:'הכול',
+        head:'ראש', eye:'עין', eyes:'עיניים', hand:'יד', hands:'ידיים', arm:'זרוע', leg:'רגל', foot:'כף רגל', face:'פנים', heart:'לב', mouth:'פה', ear:'אוזן', hair:'שיער',
+        food:'אוכל', tea:'תה', cake:'עוגה', pizza:'פיצה', apple:'תפוח', banana:'בננה', egg:'ביצה', bread:'לחם', milk:'חלב', candy:'סוכריה',
+        book:'ספר', map:'מפה', key:'מפתח', box:'קופסה', bag:'תיק', ball:'כדור', game:'משחק', toy:'צעצוע', gift:'מתנה', name:'שם', word:'מילה', story:'סיפור', secret:'סוד',
+        plan:'תוכנית', battle:'קרב', war:'מלחמה', peace:'שלום', life:'חיים', dream:'חלום', magic:'קסם', treasure:'אוצר', crystal:'קריסטל', scroll:'מגילה', shield:'מגן',
+        armor:'שריון', mask:'מסכה', hat:'כובע', staff:'מטה', chain:'שרשרת', bomb:'פצצה', trap:'מלכודת', prison:'כלא', mission:'משימה', danger:'סכנה', problem:'בעיה',
+        thanks:'תודה', thank:'תודה', please:'בבקשה', sorry:'סליחה', hello:'שלום', hi:'היי', bye:'ביי', goodbye:'להתראות', welcome:'ברוך הבא', wow:'וואו', 
+        down:'למטה', inside:'בפנים', outside:'בחוץ', back:'אחורה', away:'הרחק', fun:'כיף', party:'מסיבה', music:'מוזיקה', dance:'לרקוד', sing:'לשיר'
+    };
+    function dictLookup(w) {
+        const k = String(w || '').toLowerCase();
+        if (EN_HE[k] && !k.endsWith('_')) return EN_HE[k];
+        if (k.endsWith('s') && EN_HE[k.slice(0, -1)]) return EN_HE[k.slice(0, -1)];
+        return null;
+    }
+    function hashStr(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+    function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+    // ----- האותיות שהילד מכיר (נשמר ומסתנכרן) -----
+    function getLetters() {
+        let v = '';
+        try { v = (localStorage.getItem(LETTERS_KEY) || '').toLowerCase().replace(/[^a-z]/g, ''); } catch (e) {}
+        return v ? Array.from(new Set(v.split(''))) : ALPHABET.split('');
+    }
+    function setLetters(str) {
+        const v = Array.from(new Set(String(str || '').toLowerCase().replace(/[^a-z]/g, '').split(''))).join('');
+        try { if (v) localStorage.setItem(LETTERS_KEY, v); else localStorage.removeItem(LETTERS_KEY); } catch (e) {}
+        renderLettersBox();
+        if (typeof renderScenes === 'function') renderScenes();
+    }
+    function setLettersGroup(n) { setLetters(LETTER_GROUPS.slice(0, n).join('')); }
+    function renderLettersBox() {
+        const inp = document.getElementById('lettersInput');
+        if (!inp) return;
+        let stored = ''; try { stored = localStorage.getItem(LETTERS_KEY) || ''; } catch (e) {}
+        if (document.activeElement !== inp) inp.value = stored.split('').join(' ');
+        const cur = stored.split('').sort().join('');
+        document.querySelectorAll('#lettersBox [data-group]').forEach(b => {
+            const g = LETTER_GROUPS.slice(0, +b.dataset.group).join('').split('').sort().join('');
+            b.classList.toggle('on', g === cur);
+        });
+        const allB = document.querySelector('#lettersBox [data-group="0"]');
+        if (allB) allB.classList.toggle('on', !stored);
+    }
+    window.renderLettersBox = renderLettersBox;
+    setTimeout(renderLettersBox, 0);
+
+    // ----- בחירת המילה לשאלה -----
+    function sceneWordList(text) { return (String(text || '').match(/[A-Za-z]+(?:'[A-Za-z]+)?/g) || []).filter(w => w.indexOf("'") < 0); }
+    function qWordCandidates(scene, qtype) {
+        const letters = new Set(getLetters());
+        let c = sceneWordList(scene.text).filter(w => w.length >= 2);
+        if (qtype === 'firstletter' || qtype === 'traceletter') c = c.filter(w => letters.has(w[0].toLowerCase()));
+        if (qtype === 'heard') c = c.filter(w => w.length >= 3);
+        if (qtype === 'meaning') c = c.filter(w => dictLookup(w));
+        const good = c.filter(w => !Q_STOP.has(w.toLowerCase()));
+        return good.length ? good : c;
+    }
+    function pickQWord(scene, qtype) {
+        if (scene.qword) {
+            if (qtype === 'meaning' && !(scene.qhe || dictLookup(scene.qword))) return null;
+            if ((qtype === 'firstletter' || qtype === 'traceletter') && !/^[A-Za-z]/.test(scene.qword)) return null;
+            return scene.qword;
+        }
+        const pool = qWordCandidates(scene, qtype);
+        return pool.length ? pool[hashStr(String(scene.id) + qtype) % pool.length] : null;
+    }
+    // סוג השאלה בפועל: "מעורב" מתחלף בין הסוגים, וסוג שאין לו מילה מתאימה עובר לסוג אחר
+    function resolveQ(scene, type) {
+        let order;
+        if (type === 'mixed') {
+            const k = hashStr(String(scene.id)) % Q_TYPES.length;
+            order = Q_TYPES.slice(k).concat(Q_TYPES.slice(0, k));
+        } else {
+            order = [type].concat(['firstletter', 'heard', 'traceletter'].filter(t => t !== type));
+        }
+        for (const t of order) { const w = pickQWord(scene, t); if (w) return { type: t, word: w }; }
+        return null;
+    }
+    function isQType(t) { return t === 'mixed' || Q_TYPES.indexOf(t) >= 0; }
+
+    // ----- הקראת מילה באנגלית (קול הדפדפן) -----
+    function speakEn(text) {
+        try {
+            if (!('speechSynthesis' in window) || !text) return;
+            speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-US'; u.rate = 0.75;
+            const v = speechSynthesis.getVoices().find(x => /^en[-_]US/i.test(x.lang));
+            if (v) u.voice = v;
+            speechSynthesis.speak(u);
+        } catch (e) {}
+    }
+
+    // ----- מסך השאלה -----
+    let activeQ = null; // { type, word, answer }
+    function hideQPanel() {
+        const p = document.getElementById('qPanel'); if (p) { p.classList.add('hidden'); p.innerHTML = ''; }
+        const c = document.getElementById('qCaption'); if (c) c.classList.add('hidden');
+    }
+    function projectWordPool() {
+        const set = new Map();
+        scenes.forEach(s => sceneWordList(s.text).forEach(w => { if (w.length >= 3 && !Q_STOP.has(w.toLowerCase())) set.set(w.toLowerCase(), w); }));
+        return Array.from(set.values());
+    }
+    function qOptions(q) {
+        const w = q.word;
+        if (q.type === 'firstletter') {
+            const first = w[0], upper = first === first.toUpperCase();
+            const right = first.toLowerCase();
+            let pool = getLetters().filter(l => l !== right);
+            if (pool.length < 2) pool = ALPHABET.split('').filter(l => l !== right);
+            const wrong = shuffle(pool.slice()).slice(0, 2);
+            return shuffle([right].concat(wrong)).map(l => ({ label: upper ? l.toUpperCase() : l, ok: l === right }));
+        }
+        if (q.type === 'heard') {
+            const lw = w.toLowerCase();
+            const sc = getActiveScenes()[currentGameIndex];
+            const same = new Set(sceneWordList(sc ? sc.text : '').map(x => x.toLowerCase())); // לא מציעים מילים מאותו משפט
+            const all = projectWordPool().filter(x => !same.has(x.toLowerCase()));
+            let pool = all.filter(x => x[0].toLowerCase() !== lw[0] && Math.abs(x.length - w.length) <= 2);
+            if (pool.length < 2) pool = all;
+            if (pool.length < 2) pool = pool.concat(['ninja', 'dragon', 'snake', 'power', 'water'].filter(x => x !== lw));
+            const wrong = shuffle(pool.slice()).slice(0, 2);
+            return shuffle([w].concat(wrong)).map(x => ({ label: x, ok: x === w }));
+        }
+        if (q.type === 'meaning') {
+            const right = q.he;
+            const vals = Array.from(new Set(Object.keys(EN_HE).filter(k => !k.endsWith('_')).map(k => EN_HE[k]))).filter(v => v !== right);
+            const wrong = shuffle(vals).slice(0, 2);
+            return shuffle([right].concat(wrong)).map(x => ({ label: x, ok: x === right }));
+        }
+        return [];
+    }
+    function renderQPanel(q) {
+        const p = document.getElementById('qPanel');
+        const say = '<button type="button" class="q-say" onclick="speakEn(activeQ && activeQ.word)">🔊</button>';
+        let top = '';
+        if (q.type === 'firstletter') {
+            top = '<div class="q-title">באיזו אות מתחילה המילה?</div><div class="q-word" dir="ltr">' + say + ' <span class="q-blank">?</span>' + escapeHtml(q.word.slice(1)) + '</div>';
+        } else if (q.type === 'heard') {
+            top = '<div class="q-title">איזו מילה שמעת?</div><div class="q-word" dir="ltr">' + say + '</div>';
+        } else {
+            top = '<div class="q-title">מה זה אומר?</div><div class="q-word" dir="ltr">' + say + ' ' + escapeHtml(q.word) + '</div>';
+        }
+        const opts = qOptions(q);
+        const btns = opts.map((o, i) => '<button type="button" class="q-opt' + (q.type === 'meaning' ? ' q-he' : '') + '" data-i="' + i + '" dir="' + (q.type === 'meaning' ? 'rtl' : 'ltr') + '">' + escapeHtml(o.label) + '</button>').join('');
+        p.innerHTML = top + '<div class="q-opts">' + btns + '</div>';
+        p.querySelectorAll('.q-opt').forEach(b => b.addEventListener('click', () => answerQ(b, opts[+b.dataset.i])));
+        p.classList.remove('hidden');
+    }
+    function answerQ(btn, opt) {
+        if (!activeQ || activeQ.done || btn.disabled) return;
+        recordAttempt({ ok: opt.ok, choice: opt.label });
+        if (opt.ok) {
+            activeQ.done = true;
+            btn.classList.add('q-right');
+            document.querySelectorAll('#qPanel .q-opt').forEach(b => { b.disabled = true; });
+            const blank = document.querySelector('#qPanel .q-blank');
+            if (blank) { blank.textContent = activeQ.word[0]; blank.classList.add('q-filled'); }
+            speakEn(activeQ.word);
+            finishRecord('correct');
+            const sc = getActiveScenes()[currentGameIndex];
+            if (sc) verifyPassedFor = sc.id; // אין בדיקה מול הכתובית הצרובה בשאלות
+            setTimeout(rewardAndPlayFullVideo, 1100);
+        } else {
+            btn.classList.add('q-wrong');
+            btn.disabled = true;
+        }
+    }
+    // הגדרת המסך לשאלה. מחזיר את המחרוזת שתופיע בדוח
+    function setupQuestion(q) {
+        activeQ = q;
+        if (q.type === 'meaning') {
+            const sc = getActiveScenes()[currentGameIndex];
+            q.he = (sc && sc.qword && sc.qword === q.word && sc.qhe) || dictLookup(q.word);
+        }
+        if (q.type === 'traceletter') return q.word[0].toUpperCase() + ' ' + q.word[0].toLowerCase() + '  (' + q.word + ')';
+        renderQPanel(q);
+        if (q.type !== 'meaning') setTimeout(() => { if (activeQ === q) speakEn(q.word); }, 350);
+        if (q.type === 'firstletter') return q.word + ' → ' + q.word[0].toLowerCase();
+        if (q.type === 'meaning') return q.word + ' = ' + q.he;
+        return q.word;
+    }
+
+    // ----- רשימת הסצנות: איזו מילה תופיע בשאלה, ואפשרות לבחור אחרת -----
+    function qWordInfoHtml(s) {
+        const t = sceneType(s);
+        if (!isQType(t)) return '';
+        const q = resolveQ(s, t);
+        const shown = q ? TYPE_LABEL[q.type] + ' · <b dir="ltr">' + escapeHtml(q.word) + '</b>' : '<span style="color:#e53935;">אין מילה מתאימה, יוצג טרייסינג של המשפט</span>';
+        return '<div style="font-size:14px; color:#455a64; margin-top:3px;">🎯 בשאלה: ' + shown + (s.qword ? ' (בחרת)' : '') +
+            ' <button class="btn-nav btn-small" style="padding:2px 8px; font-size:13px;" onclick="editQWord(' + s.id + ')">שנה</button></div>';
+    }
+    function editQWord(id) {
+        const s = scenes.find(x => x.id === id);
+        if (!s) return;
+        const w = prompt('איזו מילה מהמשפט תופיע בשאלה? (השאר ריק לבחירה אוטומטית)\n' + s.text, s.qword || '');
+        if (w === null) return;
+        const clean = w.trim().replace(/[^A-Za-z]/g, '');
+        if (!clean) { delete s.qword; delete s.qhe; saveData(); return; }
+        s.qword = clean;
+        let he = dictLookup(clean);
+        if (!he || s.qhe) {
+            const h = prompt('מה התרגום לעברית של "' + clean + '"? (לשאלה "מה זה אומר")', s.qhe || he || '');
+            if (h !== null && h.trim()) he = h.trim();
+        }
+        if (he && he !== dictLookup(clean)) s.qhe = he; else delete s.qhe;
+        saveData();
+    }
+
     // ================= [תיקון 27] סוגי תרגיל: הקלדה / טרייסינג / כתיבה חופשית =================
-    const TYPE_LABEL = { typing: '⌨️ הקלדה', tracing: '✏️ טרייסינג', freewrite: '✍️ כתיבה חופשית', vector: '✈️ אותיות עם נקודת התחלה' };
+    const TYPE_LABEL = { typing: '⌨️ הקלדה', tracing: '✏️ טרייסינג', freewrite: '✍️ כתיבה חופשית', vector: '✈️ אותיות עם נקודת התחלה',
+        mixed: '🎲 שאלות מעורבות', firstletter: '🔤 באיזו אות מתחיל', heard: '👂 מה שמעת', meaning: '💬 מה זה אומר', traceletter: '✍️ כתיבת אות' };
     // סצנות ישנות נשמרו עם tracing בלבד, לכן הסוג נגזר ממנו כשאין שדה type
     function sceneType(s) { return s.type || (s.tracing ? 'tracing' : 'typing'); }
     function setSceneType(s, type) { s.type = type; s.tracing = (type === 'tracing'); }
     function typeOptionsHtml(sel) {
-        return ['typing', 'tracing', 'freewrite', 'vector'].map(v => `<option value="${v}" ${v === sel ? 'selected' : ''}>${TYPE_LABEL[v]}</option>`).join('');
+        return ['mixed', 'firstletter', 'heard', 'meaning', 'traceletter', 'typing', 'tracing', 'freewrite', 'vector'].map(v => `<option value="${v}" ${v === sel ? 'selected' : ''}>${TYPE_LABEL[v]}</option>`).join('');
     }
     function setSceneTypeById(id, type) {
         const s = scenes.find(x => x.id === id);
@@ -2900,7 +3212,9 @@
     function currentTaskType() {
         const sc = getActiveScenes()[currentGameIndex];
         if (!sc) return 'typing';
-        return (practice && practice.sceneId === sc.id) ? 'tracing' : sceneType(sc);
+        if (practice && practice.sceneId === sc.id) return 'tracing';
+        if (activeQ && activeQ.sceneId === sc.id) return activeQ.type; // [אנגלית] סוג השאלה שנבחר בפועל
+        return sceneType(sc);
     }
     function clearBoard() {
         if (currentTaskType() === 'vector') vfReset();
@@ -3259,10 +3573,12 @@
     function reportItemHtml(r) {
         const b = badgeFor(r);
         const attempts = r.attempts || [];
-        let h = '<div class="rep-item"><div><span class="rep-expected">' + escapeHtml(r.expected) + '</span><span class="rep-badge rep-' + b.k + '">' + b.label + '</span>' + (r.reported && r.result !== 'reported' ? '<span class="rep-badge rep-flag">🚩 דווח על טעות</span>' : '') + '</div>';
+        let h = '<div class="rep-item"><div><span class="rep-expected" dir="auto">' + escapeHtml(r.expected) + '</span><span class="rep-badge rep-' + b.k + '">' + b.label + '</span>' + (r.reported && r.result !== 'reported' ? '<span class="rep-badge rep-flag">🚩 דווח על טעות</span>' : '') + '</div>';
+        if (r.sentence) h += '<div style="font-size:14px;color:#607d8b;" dir="ltr">' + escapeHtml(r.sentence) + '</div>'; // [אנגלית] המשפט שממנו נלקחה השאלה
         h += '<div style="font-size:14px;color:#607d8b;">' + (TYPE_LABEL[r.type] || '') + (attempts.length ? ' · ניסיונות: ' + attempts.length : '') + (r.hints ? ' · 💡 רמזים: ' + r.hints : '') + '</div>';
         attempts.forEach(a => {
             if (a.typed !== undefined) h += '<div class="rep-attempt">' + (a.ok ? '✔' : '✘') + ' הילד כתב: "' + escapeHtml(a.typed) + '"</div>';
+            if (a.choice !== undefined) h += '<div class="rep-attempt">' + (a.ok ? '✔' : '✘') + ' הילד בחר: "' + escapeHtml(a.choice) + '"</div>'; // [אנגלית]
         });
         if (r.verifyDiff) h += '<div class="rep-attempt">🔎 הילד סימן הבדל מהכתובית הצרובה' + (r.verify === 'same' ? ' ואז תיקן ואישר' : '') + '</div>';
         else if (r.verify === 'same') h += '<div class="rep-attempt">🔎 הילד אישר שזה זהה לכתובית הצרובה</div>';
@@ -3640,7 +3956,7 @@
 
     // ================= [תיקון 33] הגדרות יצירת סצנות אוטומטית =================
     const AUTOGEN_KEY = 'ninjagoEnAutogen';
-    const AUTOGEN_DEFAULTS = { minWords: 4, maxWords: 6, minSec: 0, maxSec: 6, padStart: 0.3, padEnd: 0.12, maxGap: 0.6, join: true, type: 'tracing', show: false }; // [תיקון 40] ברירות מחדל מותאמות לקובץ ברמת מילה
+    const AUTOGEN_DEFAULTS = { minWords: 4, maxWords: 6, minSec: 0, maxSec: 6, padStart: 0.3, padEnd: 0.12, maxGap: 0.6, join: true, type: 'mixed', show: false }; // [תיקון 40] ברירות מחדל מותאמות לקובץ ברמת מילה
     function loadAutogenRaw() {
         let o = {};
         try { o = JSON.parse(localStorage.getItem(AUTOGEN_KEY) || '{}') || {}; } catch (e) { o = {}; }

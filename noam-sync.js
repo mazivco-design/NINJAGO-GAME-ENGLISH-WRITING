@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const APP = 'noam-en';
-  const K = { data: 'ninjagoEnData', corr: 'ninjagoEnCorrections', log: 'ninjagoEnLog', img: 'ninjagoEnImages', prog: 'ninjagoEnProgress', auto: 'ninjagoEnAutogen' };
+  const K = { data: 'ninjagoEnData', corr: 'ninjagoEnCorrections', log: 'ninjagoEnLog', img: 'ninjagoEnImages', prog: 'ninjagoEnProgress', auto: 'ninjagoEnAutogen', letters: 'ninjagoEnLetters' };
   const WATCH = new Set(Object.values(K));
   const BASE_KEY = 'ninjagoEnSyncBase';
   const MAX_ITEM = 1000000; // מגבלת גודל לפריט אחד בחשבון
@@ -39,7 +39,7 @@
     if (Array.isArray(log)) log.forEach(r => { if (r && r.id) u['log~' + r.id] = JSON.stringify(r); });
     const img = parse(ls.getItem(K.img), null);
     if (img && img.map) Object.keys(img.map).forEach(id => { if (typeof img.map[id] === 'string') u['img~' + id] = img.map[id]; });
-    ['corr', 'prog', 'auto'].forEach(k => { const v = ls.getItem(K[k]); if (v != null) u[k] = v; });
+    ['corr', 'prog', 'auto', 'letters'].forEach(k => { const v = ls.getItem(K[k]); if (v != null) u[k] = v; });
     return u;
   }
   function writeLocal(u, changedKinds) {
@@ -68,10 +68,11 @@
         }
         try { imageStore = null; } catch (e) {}
       }
-      ['corr', 'prog', 'auto'].forEach(k => {
+      ['corr', 'prog', 'auto', 'letters'].forEach(k => {
         if (!changedKinds.has(k)) return;
         if (u[k] != null) safeSet(K[k], u[k]); else rawRemove.call(ls, K[k]);
       });
+      if (changedKinds.has('letters') && window.renderLettersBox) window.renderLettersBox();
       if (changedKinds.has('corr')) { const el = document.getElementById('correctionsInput'); if (el) el.value = u.corr || ''; }
     } finally { applying = false; }
     return dropped;
