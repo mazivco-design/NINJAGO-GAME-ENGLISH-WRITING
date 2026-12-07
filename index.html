@@ -286,6 +286,9 @@
         .kb-wide { flex: 1.8 1 0; }
         .kb-space { flex: 6 1 0; }
         .kb-back { background: #ffcdd2; }
+        .kb-shift.on { background: #90caf9; border-color: #1565c0; } /* [אנגלית] מקש אות גדולה פעיל */
+        /* [אנגלית] אזור הכתיבה והמשפט שהילד בודק נכתבים משמאל לימין */
+        #notebookArea, #selfCheckText { direction: ltr; }
         /* תצוגת הטקסט שהילד כותב, עם סמן שאפשר להזיז */
         #typedDisplay { color: #000; font-family: Arial, sans-serif !important; font-size: clamp(44px, 6.5vw, 76px); white-space: pre; pointer-events: auto; cursor: text; user-select: none; -webkit-user-select: none; }
         #typedDisplay .caret { display: inline-block; width: 3px; height: 0.95em; background: #2196F3; vertical-align: -0.1em; animation: blink 1s steps(1) infinite; }
@@ -806,7 +809,7 @@
             <canvas id="drawingCanvas" class="hidden"></canvas>
             <canvas id="vfCanvas" class="hidden"></canvas>
             <!-- [תיקון 17] הטקסט שהילד כותב מוצג כאן (עם סמן). השדה הנסתר מחזיק את הערך לבדיקה -->
-            <div id="typedDisplay" class="notebook-text hidden" dir="rtl"></div>
+            <div id="typedDisplay" class="notebook-text hidden" dir="ltr"></div>
             <input type="text" id="keyboardInput" style="position:absolute; left:-9999px; opacity:0; pointer-events:none;" tabindex="-1" readonly inputmode="none" aria-hidden="true" autocomplete="off" autocorrect="off" spellcheck="false">
             <div id="hintBox" class="hidden"></div>
         </div>
@@ -1912,7 +1915,7 @@
             appContainer.classList.add('typing-task');
             areaEl.classList.remove('tracing-mode');
             areaEl.style.height = '140px';           // [תיקון 16] אזור כתיבה נמוך יותר בהקלדה, כדי שהמקלדת תיכנס במסך
-            setTyped('', 0);                          // [תיקון 17] מתחילים עם טקסט ריק וסמן בתחילתו
+            setTyped('', 0); setKbShift(false);       // [תיקון 17] מתחילים עם טקסט ריק וסמן בתחילתו
             const inputEl = document.getElementById('keyboardInput');
             inputEl.disabled = false;
             unlockTypingInput();
@@ -2056,7 +2059,7 @@
             const gCtx = g.getContext('2d');
             [gCtx, aCtx].forEach(c => {
                 c.font = fontPx + "px 'GveretLevin', Arial";
-                c.direction = 'rtl';
+                c.direction = 'ltr';
                 c.textAlign = 'center';
                 c.textBaseline = 'alphabetic';
             });
@@ -2259,7 +2262,7 @@
         const maxWidth = area.clientWidth * 0.94;
         const mctx = document.createElement('canvas').getContext('2d');
         mctx.font = base + "px 'GveretLevin', Arial";
-        mctx.direction = 'rtl';
+        mctx.direction = 'ltr';
         const widthOf = (s) => mctx.measureText(s).width;
 
         let lines = [text];
@@ -2382,10 +2385,11 @@
     }, {passive: false});
     btnPlayAudio.addEventListener('click', triggerPlayAudio); // עכבר ומקלדת
 
-    // ================= [תיקון 12] מקלדת עברית קבועה בתוך הדף (סידור מקלדת רגילה) =================
-    // השורות לפי המקלדת הפיזית: עליונה ק ר א ט ו ן ם פ, אמצעית ש ד ג כ ע י ח ל ך ף, תחתונה ז ס ב ה נ מ צ ת ץ.
-    // בדיקת התשובה ממילא מתייחסת לאות סופית כמו לרגילה.
-    const KB_ROWS = ['קראטוןםפ', 'שדגכעיחלךף', 'זסבהנמצתץ'];
+    // ================= [אנגלית] מקלדת אנגלית קבועה בתוך הדף (סידור QWERTY) =================
+    // שורה עליונה q-p ומחיקה, אמצעית a-l וגרש (I'm, don't), תחתונה מקש אות גדולה ו-z-m.
+    // מקש האות הגדולה פועל על האות הבאה בלבד, כמו במקלדת של האייפד.
+    const KB_ROWS = ['qwertyuiop', "asdfghjkl'", 'zxcvbnm'];
+    let kbShift = false;
     function makeKey(label, key, action, extraClass) {
         const b = document.createElement('button');
         b.type = 'button';
@@ -2395,19 +2399,27 @@
         if (action) b.dataset.action = action;
         return b;
     }
+    function setKbShift(on) {
+        kbShift = on;
+        const kb = document.getElementById('onScreenKeyboard');
+        kb.querySelectorAll('.kb-key[data-key]').forEach(b => { b.textContent = on ? b.dataset.key.toUpperCase() : b.dataset.key; });
+        const sh = kb.querySelector('.kb-shift');
+        if (sh) sh.classList.toggle('on', on);
+    }
     (function buildOnScreenKeyboard() {
         const kb = document.getElementById('onScreenKeyboard');
         KB_ROWS.forEach((letters, idx) => {
             const row = document.createElement('div');
             row.className = 'kb-row';
+            if (idx === 2) row.appendChild(makeKey('⇧', '', 'shift', 'kb-wide kb-shift'));
             for (const ch of letters) row.appendChild(makeKey(ch, ch));
-            if (idx === 0) row.appendChild(makeKey('⌫ מחק', '', 'back', 'kb-wide kb-back')); // המחיקה בשורה העליונה, כמו במקלדת רגילה
+            if (idx === 0) row.appendChild(makeKey('⌫', '', 'back', 'kb-wide kb-back'));
             kb.appendChild(row);
         });
         const last = document.createElement('div');
         last.className = 'kb-row';
         last.appendChild(makeKey('◀', '', 'left', 'kb-wide'));
-        last.appendChild(makeKey('רווח', '', 'space', 'kb-space'));
+        last.appendChild(makeKey('space', '', 'space', 'kb-space'));
         last.appendChild(makeKey('▶', '', 'right', 'kb-wide'));
         kb.appendChild(last);
     })();
@@ -2416,10 +2428,14 @@
         if (!b) return;
         const act = b.dataset.action;
         if (act === 'back') typedBackspace();
-        else if (act === 'left') moveCaret(+1);   // בעברית קוראים מימין לשמאל: חץ שמאלה מקדם את הסמן בטקסט
-        else if (act === 'right') moveCaret(-1);
+        else if (act === 'shift') setKbShift(!kbShift);
+        else if (act === 'left') moveCaret(-1);   // באנגלית קוראים משמאל לימין: חץ שמאלה מחזיר את הסמן אחורה
+        else if (act === 'right') moveCaret(+1);
         else if (act === 'space') typedInsert(' ');
-        else if (b.dataset.key) typedInsert(b.dataset.key);
+        else if (b.dataset.key) {
+            typedInsert(kbShift ? b.dataset.key.toUpperCase() : b.dataset.key);
+            if (kbShift) setKbShift(false);
+        }
     });
 
     // ================= [תיקון 17] טקסט שהילד כותב, עם סמן שאפשר להזיז =================
@@ -2446,12 +2462,12 @@
     function typedInsert(s) { setTyped(typedText.slice(0, caretPos) + s + typedText.slice(caretPos), caretPos + s.length); }
     function typedBackspace() { if (caretPos > 0) setTyped(typedText.slice(0, caretPos - 1) + typedText.slice(caretPos), caretPos - 1); }
     function moveCaret(d) { setTyped(typedText, caretPos + d); }
-    // נגיעה בטקסט מעבירה את הסמן למקום הנגיעה. בעברית האות הראשונה בימין, לכן הסמן נמצא אחרי כל האותיות שמימין לנגיעה.
+    // נגיעה בטקסט מעבירה את הסמן למקום הנגיעה. באנגלית האות הראשונה בשמאל, לכן הסמן נמצא אחרי כל האותיות שמשמאל לנגיעה.
     document.getElementById('typedDisplay').addEventListener('pointerdown', (e) => {
         let pos = 0;
         document.getElementById('typedDisplay').querySelectorAll('.ch').forEach(c => {
             const r = c.getBoundingClientRect();
-            if ((r.left + r.right) / 2 > e.clientX) pos++;
+            if ((r.left + r.right) / 2 < e.clientX) pos++;
         });
         setTyped(typedText, pos);
     });
@@ -2888,7 +2904,7 @@
     }
     function clearBoard() {
         if (currentTaskType() === 'vector') vfReset();
-        else if (currentTaskType() === 'typing') setTyped('', 0);
+        else if (currentTaskType() === 'typing') { setTyped('', 0); setKbShift(false); }
         else resizeCanvas();
     }
 
