@@ -1765,7 +1765,7 @@
         } else if (fullPlayMode) {
             // ממשיכים באמצע: קופצים ישר לנקודת התרגיל (ההפעלה נעשתה בלחיצה של המשתמש)
             const sc = getActiveScenes()[idx];
-            seekTo(sc.start);
+            seekTo(stopPointOf(sc));
             playVideo();
             setTimeout(pauseVideo, 150);
             loadGameScene();
@@ -1773,6 +1773,9 @@
             loadGameScene();
         }
     }
+
+    // [אנגלית] איפה הסרטון נעצר לתרגיל: בשאלות אחרי סוף המשפט (הילד שומע את המילה קודם), בשאר התרגילים בתחילתו
+    function stopPointOf(sc) { return isQType(sceneType(sc)) ? sc.end + 0.25 : sc.start; }
 
     // [תיקון 19] מצב ניגון מלא: מתחילים בניגון הסרטון עד תחילת התרגיל הראשון
     function startFullPlayIntro() {
@@ -1782,7 +1785,7 @@
         layoutGame();
         // הפעלה ראשונה דורשת נגיעה של המשתמש (חוק של iOS), לכן מתחילים אחרי לחיצה על "אישור"
         showGameMessage("מוכן? 🎬", "הסרטון מתחיל לנגן, והוא ייעצר כשיגיע התרגיל הראשון.", () => {
-            playUntil(0, first.start, () => loadGameScene());
+            playUntil(0, stopPointOf(first), () => loadGameScene());
         });
     }
 
@@ -2267,14 +2270,15 @@
             const next = getActiveScenes()[currentGameIndex + 1];
             let target;
             if (next) {
-                target = next.start;
+                target = stopPointOf(next);
             } else {
                 const dur = getVideoDuration();
                 target = dur > 0 ? Math.max(scene.end, dur - 0.4) : scene.end + 3;
             }
             setPlayingVideoUI(true);
             layoutGame();
-            playUntil(scene.start, target, () => { currentGameIndex++; loadGameScene(); });
+            // [אנגלית] אחרי שאלה ממשיכים מאותה נקודה, בלי לחזור על המשפט
+            playUntil(isQType(sceneType(scene)) ? stopPointOf(scene) : scene.start, target, () => { currentGameIndex++; loadGameScene(); });
             return;
         }
         
