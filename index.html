@@ -4382,8 +4382,15 @@
         } catch (e) {}
     }
 
+    // [אנגלית] אם נגן יוטיוב נטען לפני הקוד הזה, ההודעה "הנגן מוכן" הלכה לאיבוד: מפעילים אותה כאן בעצמנו
+    function ytReadyFallback() {
+        if (!ytReady && window.YT && window.YT.loaded && typeof window.YT.Player === 'function') onYouTubeIframeAPIReady();
+    }
+    ytReadyFallback();
+
     window.onload = function() {
         domReady = true;
+        ytReadyFallback();
         seedNinjagoDict(); // [תיקון 41]
         document.getElementById('correctionsInput').value = loadCorrectionsText(); // [תיקון 20]
         switchTab(localStorage.getItem('ninjagoEnTab') || 'project'); // [תיקון 22]
