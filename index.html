@@ -817,6 +817,7 @@
                 <button class="btn-success game-btn" id="btnDoneWriting" onclick="checkTask()">סיימתי! 🎬</button>
                 <button class="btn-action game-btn hidden" id="btnNextScene" onclick="nextScene()">המשך לסצנה הבאה ➡️</button>
                 <button class="btn-nav game-btn hidden" id="btnSkipPlay">⏭ דלג להמשך</button>
+                <button class="btn-nav game-btn hidden" id="btnPausePlay">⏸ עצור</button>
             </div>
             <div id="gameVideoPlaceholder"></div>
         </div>
@@ -1735,8 +1736,10 @@
 
     function getActiveScenes() {
         if (practiceList) return scenes.filter(s => practiceList.includes(s.id)).sort((a,b) => a.start - b.start); // [תיקון 32] תרגול טעויות
-        return scenes.filter(s => s.show).sort((a,b) => a.start - b.start);
+        return scenes.filter(s => s.show && !qSkipped(s)).sort((a,b) => a.start - b.start);
     }
+    // [אנגלית] סצנה מסוג שאלה מסוים (לא "מעורבות") שאין בה מילה מתאימה לא מופיעה במשחק
+    function qSkipped(s) { const t = sceneType(s); return isQType(t) && t !== 'mixed' && !resolveQ(s, t); }
 
     // [תיקון 28] כניסה למשחק: אם יש התקדמות שמורה, שואלים אם להמשיך או להתחיל מההתחלה
     function startGame() {
@@ -1793,6 +1796,8 @@
     function setPlayingVideoUI(on) {
         document.getElementById('gamePanel').classList.toggle('playing-video', on);
         document.getElementById('btnSkipPlay').classList.toggle('hidden', !on);
+        document.getElementById('btnPausePlay').classList.toggle('hidden', !on); // [אנגלית]
+        setFpPaused(false);
         if (on) {
             ['btnPlayAudio', 'btnHint', 'btnReport', 'btnToggleEraser', 'btnClearCanvas', 'btnDoneWriting'].forEach(id => {
                 document.getElementById(id).classList.add('hidden');
@@ -2652,6 +2657,17 @@
     document.getElementById('btnReportPlain').addEventListener('click', () => submitReport(false));
     document.getElementById('btnReportWithText').addEventListener('click', () => submitReport(true));
     document.getElementById('btnSkipPlay').addEventListener('click', skipFullPlay);
+    // [אנגלית] עצירה והמשך של הסרטון בזמן שהוא מתנגן במשחק
+    let fpPaused = false;
+    function setFpPaused(on) {
+        fpPaused = on;
+        const b = document.getElementById('btnPausePlay');
+        if (b) b.textContent = on ? '▶ המשך' : '⏸ עצור';
+    }
+    document.getElementById('btnPausePlay').addEventListener('click', () => {
+        if (!fullPlayAfter) return; // הסרטון לא מתנגן כרגע במצב ניגון מלא
+        if (fpPaused) { playVideo(); setFpPaused(false); } else { pauseVideo(); setFpPaused(true); }
+    });
 
     // ================= [תיקון 21] כיוונון עדין וניגון תצוגה מקדימה של סצנה =================
     function applyNudge(s, which, delta) {
@@ -2950,7 +2966,7 @@
     const LETTERS_KEY = 'ninjagoEnLetters';
     const LETTER_GROUPS = ['abegnp', 'cdhsmt', 'fiokrw', 'lujvyx', 'qz']; // סדר הקבוצות בקורס (רק אותיות בודדות)
     const ALPHABET = 'abcdefghijklmnopqrstuvwxyz';
-    const Q_STOP = new Set('a an the to of and or is are am was were be been it its in on at by for with as i you he she we they me my your his her our their this that these those do does did not no yes so but if then there here what who how why when where can will just all up out oh hey okay ok us him them get got let has have had would could should'.split(' '));
+    const Q_STOP = new Set('a an the to of and or is are am was were be been it its in on at by for with as i you he she we they me my your his her our their this that these those do does did not no yes so but if then there here what who how why when where can will just all up out oh hey okay ok us him them get got let has have had would could should hmm uh um ah ugh huh hah yeah nah'.split(' '));
     // מילון קטן: מילים נפוצות בסדרות ילדים ובנינג'אגו
     const EN_HE = {
         ninja:'נינג׳ה', master:'מאסטר', dragon:'דרקון', snake:'נחש', sword:'חרב', weapon:'נשק', power:'כוח', fire:'אש', ice:'קרח', water:'מים', earth:'אדמה',
@@ -2980,7 +2996,32 @@
         plan:'תוכנית', battle:'קרב', war:'מלחמה', peace:'שלום', life:'חיים', dream:'חלום', magic:'קסם', treasure:'אוצר', crystal:'קריסטל', scroll:'מגילה', shield:'מגן',
         armor:'שריון', mask:'מסכה', hat:'כובע', staff:'מטה', chain:'שרשרת', bomb:'פצצה', trap:'מלכודת', prison:'כלא', mission:'משימה', danger:'סכנה', problem:'בעיה',
         thanks:'תודה', thank:'תודה', please:'בבקשה', sorry:'סליחה', hello:'שלום', hi:'היי', bye:'ביי', goodbye:'להתראות', welcome:'ברוך הבא', wow:'וואו', 
-        down:'למטה', inside:'בפנים', outside:'בחוץ', back:'אחורה', away:'הרחק', fun:'כיף', party:'מסיבה', music:'מוזיקה', dance:'לרקוד', sing:'לשיר'
+        down:'למטה', inside:'בפנים', outside:'בחוץ', back:'אחורה', away:'הרחק', fun:'כיף', party:'מסיבה', music:'מוזיקה', dance:'לרקוד', sing:'לשיר',
+        // [אנגלית] מילים נוספות שחוזרות הרבה בפרקי Dragons Rising
+        maybe:'אולי', better:'יותר טוב', idea:'רעיון', people:'אנשים', thing:'דבר', things:'דברים', guess:'לנחש', hope:'תקווה', place:'מקום', leave:'לעזוב',
+        try:'לנסות', trying:'מנסה', late:'מאוחר', enough:'מספיק', done:'גמור', feel:'להרגיש', believe:'להאמין', work:'עבודה', working:'עובד', real:'אמיתי',
+        leader:'מנהיג', memories:'זיכרונות', memory:'זיכרון', happened:'קרה', happen:'לקרות', trust:'לסמוך', end:'סוף', thought:'מחשבה', guy:'בחור', talking:'מדבר',
+        tribe:'שבט', beat:'לנצח', possible:'אפשרי', impossible:'בלתי אפשרי', wish:'משאלה', part:'חלק', family:'משפחה', keep:'לשמור', show:'להראות', choice:'בחירה',
+        use:'להשתמש', failure:'כישלון', grow:'לגדול', understand:'להבין', fine:'בסדר', free:'חופשי', dead:'מת', alive:'חי',
+        care:'אכפת', worse:'גרוע יותר', worst:'הכי גרוע', pajamas:'פיג׳מה', helped:'עזר', check:'לבדוק', hear:'לשמוע', heard:'שמע', saved:'הציל', worried:'מודאג',
+        worry:'לדאוג', second:'שנייה', hours:'שעות', minute:'דקה', years:'שנים', terrible:'נורא', focus:'ריכוז', side:'צד', ask:'לשאול',
+        watch:'לצפות', suspicious:'חשוד', join:'להצטרף', salesman:'מוכר', pay:'לשלם', saw:'ראה', start:'להתחיל', trouble:'צרות', barrier:'מחסום', shut:'לסגור',
+        far:'רחוק', pass:'לעבור', boss:'בוס', met:'פגש', vote:'הצבעה', person:'אדם', promise:'הבטחה', apologize:'להתנצל', call:'להתקשר', warn:'להזהיר',
+        cut:'לחתוך', shrine:'מקדש', scary:'מפחיד', guide:'מדריך', mind:'מוח', tremor:'רעידה', tremors:'רעידות', felt:'הרגיש', direction:'כיוון', stomach:'בטן',
+        gone:'נעלם', forever:'לנצח', creepy:'מפחיד', thinking:'חושב', puppet:'בובה', rest:'מנוחה', capture:'ללכוד', lie:'שקר', lying:'משקר', childhood:'ילדות',
+        weird:'מוזר', living:'חי', normal:'רגיל', agree:'להסכים', busy:'עסוק', clothes:'בגדים', woke:'התעורר', young:'צעיר', agent:'סוכן', send:'לשלוח',
+        explain:'להסביר', sound:'צליל', natural:'טבעי', evidence:'ראיה', safety:'ביטחון', helping:'עוזר', change:'שינוי', tried:'ניסה', floor:'רצפה', worth:'שווה',
+        experience:'ניסיון', paper:'נייר', breathing:'נושם', luck:'מזל', bigger:'גדול יותר', past:'עבר', weaker:'חלש יותר', falling:'נופל', wanted:'רצה', whole:'שלם',
+        knew:'ידע', mech:'רובוט ענק', inquisition:'חקירה', blast:'פיצוץ', connected:'מחובר', grab:'לתפוס', betrayed:'נבגד', control:'שליטה', forgot:'שכח', mistakes:'טעויות',
+        mistake:'טעות', elected:'נבחר', ordinary:'רגיל', miss:'להתגעגע', single:'יחיד', serve:'לשרת', destruction:'הרס', mud:'בוץ', count:'לספור', parents:'הורים',
+        scales:'קשקשים', fuel:'דלק', dirty:'מלוכלך', illegal:'לא חוקי', proof:'הוכחה', wise:'חכם', plate:'צלחת', closer:'קרוב יותר', laser:'לייזר',
+        flying:'עף', clear:'ברור', smell:'ריח', abandon:'לנטוש', immediately:'מיד', serious:'רציני', nervous:'לחוץ', touch:'לגעת',
+        security:'אבטחה', system:'מערכת', coma:'תרדמת', backup:'גיבוי', block:'לחסום', sewers:'ביוב', fault:'אשמה', low:'נמוך', pure:'טהור', drop:'להפיל',
+        signal:'סימן', portal:'שער', gate:'שער', powers:'כוחות', source:'מקור', sources:'מקורות', monastery:'מנזר', wood:'יער', trees:'עצים',
+        whisper:'לחישה', whispers:'לחישות', healing:'ריפוי', leaves:'עלים', soul:'נשמה', anger:'כעס', dragons:'דרקונים', column:'עמוד',
+        quest:'מסע', manifestation:'התגלות', creatures:'יצורים', rage:'זעם', protector:'מגן', duties:'חובות', legendary:'אגדי', wizard:'קוסם', wizards:'קוסמים',
+        liars:'שקרנים', summit:'פסגה', frozen:'קפוא', scar:'צלקת', gladiator:'גלדיאטור', pit:'בור', birthright:'זכות מלידה', heartbeat:'פעימת לב', realms:'ממלכות', seed:'זרע',
+        soil:'אדמה', surface:'פני השטח', wonder:'פלא', merged:'מאוחדים', hunt:'לצוד', monsters:'מפלצות', fate:'גורל', connections:'קשרים', seeking:'מחפש'
     };
     function dictLookup(w) {
         const k = String(w || '').toLowerCase();
@@ -3047,7 +3088,7 @@
             const k = hashStr(String(scene.id)) % Q_TYPES.length;
             order = Q_TYPES.slice(k).concat(Q_TYPES.slice(0, k));
         } else {
-            order = [type].concat(['firstletter', 'heard', 'traceletter'].filter(t => t !== type));
+            order = [type]; // [אנגלית] סוג שנבחר במפורש לא מתחלף לסוג אחר. בלי מילה מתאימה הסצנה מדלגת
         }
         for (const t of order) { const w = pickQWord(scene, t); if (w) return { type: t, word: w }; }
         return null;
@@ -3137,7 +3178,19 @@
             finishRecord('correct');
             const sc = getActiveScenes()[currentGameIndex];
             if (sc) verifyPassedFor = sc.id; // אין בדיקה מול הכתובית הצרובה בשאלות
-            setTimeout(rewardAndPlayFullVideo, 1100);
+            // [אנגלית] ב"מה שמעת": אחרי תשובה נכונה מוצג גם התרגום לעברית
+            let wait = 1100;
+            if (activeQ.type === 'heard') {
+                const he = (sc && sc.qword && sc.qword === activeQ.word && sc.qhe) || dictLookup(activeQ.word);
+                if (he) {
+                    const d = document.createElement('div');
+                    d.className = 'q-title'; d.style.color = '#2e7d32';
+                    d.innerHTML = '<span dir="ltr">' + escapeHtml(activeQ.word) + '</span> = ' + escapeHtml(he);
+                    document.getElementById('qPanel').appendChild(d);
+                    wait = 2500;
+                }
+            }
+            setTimeout(rewardAndPlayFullVideo, wait);
         } else {
             btn.classList.add('q-wrong');
             btn.disabled = true;
@@ -3163,7 +3216,8 @@
         const t = sceneType(s);
         if (!isQType(t)) return '';
         const q = resolveQ(s, t);
-        const shown = q ? TYPE_LABEL[q.type] + ' · <b dir="ltr">' + escapeHtml(q.word) + '</b>' : '<span style="color:#e53935;">אין מילה מתאימה, יוצג טרייסינג של המשפט</span>';
+        const shown = q ? TYPE_LABEL[q.type] + ' · <b dir="ltr">' + escapeHtml(q.word) + '</b>'
+            : '<span style="color:#e53935;">' + (t === 'mixed' ? 'אין מילה מתאימה, יוצג טרייסינג של המשפט' : 'אין מילה מתאימה, הסצנה לא תופיע במשחק') + '</span>';
         return '<div style="font-size:14px; color:#455a64; margin-top:3px;">🎯 בשאלה: ' + shown + (s.qword ? ' (בחרת)' : '') +
             ' <button class="btn-nav btn-small" style="padding:2px 8px; font-size:13px;" onclick="editQWord(' + s.id + ')">שנה</button></div>';
     }
