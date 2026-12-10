@@ -744,6 +744,12 @@
                         <button class="btn-action btn-small" onclick="applyBulkType()">החל</button>
                     </div>
 
+                    <!-- [אנגלית] בחירה אוטומטית של משפטים שמתאימים ל"סצנה ומשפט" -->
+                    <div style="margin-bottom: 12px; background: #fff; padding: 8px; border: 1px solid #ddd; border-radius: 8px;">
+                        <button class="btn-action" style="margin:0;" onclick="autoPickPhrases()">🎬 הכן פעילות "סצנה ומשפט"</button>
+                        <div style="font-size: 14px; color: #607d8b; margin-top: 4px;">בוחר לבד משפטים קצרים ושלמים מתוך הסצנות של הפרק, והופך רק אותם לפעילים במשחק.</div>
+                    </div>
+
                     <!-- [אנגלית] האותיות שהילד מכיר: שאלות "באיזו אות מתחיל" ו"כתיבת אות" משתמשות רק בהן -->
                     <div id="lettersBox" style="margin-bottom: 12px; background: #fff; padding: 8px; border: 1px solid #ddd; border-radius: 8px;">
                         <div style="font-weight: bold; margin-bottom: 6px;">🔤 אותיות לתרגול</div>
@@ -3382,6 +3388,58 @@
         const sc = getActiveScenes()[currentGameIndex];
         if (sc) verifyPassedFor = sc.id;
         setTimeout(rewardAndPlayFullVideo, passed ? 900 : 200);
+    }
+    // האם המשפט מתאים ל"סצנה ומשפט": קצר, שלם, ואפשר להגיד אותו בקול
+    const PHRASE_FILLER = new Set('oh uh um ah ugh huh hah hmm yeah nah hey wow whoa ooh aw yes no okay ok well so'.split(' '));
+    function phraseFit(sc) {
+        const t = String(sc.text || '').trim();
+        if (!/^["“]?[A-Z]/.test(t)) return false;                 // מתחיל כמו משפט
+        if (!/[.!?]["”]?$/.test(t)) return false;                 // נגמר בסימן סיום
+        if (/--|—|\.\.\.|…|[\[\]()♪]/.test(t)) return false;        // משפט קטוע, היסוס או תיאור צליל
+        const words = phraseWords(t);
+        if (words.length < 2 || words.length > 6) return false;
+        if (words.filter(w => !PHRASE_FILLER.has(w)).length < 2) return false; // לא רק קריאות כמו "Oh, yeah."
+        if (!words.some(w => w.length >= 4)) return false;
+        if (sc.end - sc.start > 6) return false;
+        return true;
+    }
+    // כמה המשפט קל למתחיל: מילים מוכרות וקצרות עדיפות, מילים נדירות וארוכות ומירכאות פחות
+    function phraseEase(sc) {
+        const words = phraseWords(sc.text);
+        let score = 0;
+        words.forEach(w => {
+            const known = Q_STOP.has(w) || PHRASE_FILLER.has(w) || !!dictLookup(w);
+            if (!known) score -= 2;
+            if (w.length > 7) score -= (w.length - 7);
+        });
+        if (/["“”]/.test(sc.text)) score -= 3;
+        score -= Math.abs(words.length - 4) * 0.5; // ארבע מילים זה האורך הנוח ביותר
+        return score;
+    }
+    // כפתור "הכן פעילות": בוחר משפטים מתאימים, הופך אותם לסצנה ומשפט ומפעיל רק אותם
+    function autoPickPhrases() {
+        // בכל חצי דקה של הפרק בוחרים את המשפט הפשוט ביותר, ושומרים על רווח של עשרים שניות לפחות בין משפטים
+        const sorted = scenes.filter(phraseFit).sort((a, b) => a.start - b.start);
+        const buckets = new Map();
+        sorted.forEach(sc => {
+            const k = Math.floor(sc.start / 30);
+            const cur = buckets.get(k);
+            if (!cur || phraseEase(sc) > phraseEase(cur)) buckets.set(k, sc);
+        });
+        const seen = new Set(); const picked = []; let last = -Infinity;
+        Array.from(buckets.values()).sort((a, b) => a.start - b.start).forEach(sc => {
+            const key = phraseWords(sc.text).join(' ');
+            if (seen.has(key) || sc.start - last < 20) return;
+            seen.add(key); picked.push(sc); last = sc.start;
+        });
+        if (!picked.length) { alert('לא נמצאו בפרק הזה משפטים קצרים ושלמים שמתאימים.'); return; }
+        const missing = picked.filter(sc => !phraseHe(sc)).length;
+        openConfirmModal('סצנה ומשפט', 'נמצאו ' + picked.length + ' משפטים מתאימים. הם יהפכו ל"סצנה ומשפט" ויהיו היחידים שפעילים במשחק. שאר הסצנות יכובו, בלי למחוק אותן.' +
+            (missing ? ' ל-' + missing + ' מהם עדיין אין תרגום, והם יופיעו במשחק רק אחרי שיתווסף.' : ''), () => {
+            const ids = new Set(picked.map(sc => sc.id));
+            scenes.forEach(sc => { if (ids.has(sc.id)) { setSceneType(sc, 'phrase'); sc.show = true; } else sc.show = false; });
+            saveData();
+        });
     }
     // רשימת הסצנות: התרגום לעברית של המשפט
     function editPhraseHe(id) {
