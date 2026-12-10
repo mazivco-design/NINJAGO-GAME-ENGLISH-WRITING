@@ -298,6 +298,18 @@
         .q-opt.q-right { background: #43a047; border-color: #2e7d32; color: #fff; }
         .q-opt.q-wrong { background: #ffcdd2; border-color: #e53935; color: #b71c1c; animation: qshake 0.4s; }
         @keyframes qshake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+        /* [אנגלית] סצנה ומשפט */
+        .ph-opts { display: flex; flex-direction: column; gap: 8px; width: min(92%, 640px); }
+        .ph-opt { font-size: clamp(20px, 2.6vw, 28px) !important; min-width: 0; padding: 8px 14px; text-align: center; }
+        .ph-sentence { font-family: 'Andika', Arial, sans-serif; font-size: clamp(26px, 3.6vw, 42px); line-height: 1.5; color: #263238; text-align: center; padding: 0 8px; }
+        .ph-word { cursor: pointer; padding: 0 3px; border-radius: 8px; border-bottom: 3px dotted #90a4ae; touch-action: manipulation; }
+        .ph-word.on { background: #fff59d; border-bottom-color: #f9a825; }
+        .ph-he { font-size: clamp(20px, 2.6vw, 28px); color: #1565c0; text-align: center; }
+        .ph-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .ph-btn { font-size: 20px; padding: 8px 16px; margin: 0; }
+        .ph-mic.ph-listening { background: #e53935; animation: phpulse 1s infinite; }
+        @keyframes phpulse { 50% { opacity: 0.6; } }
+        .ph-status { font-size: 18px; color: #455a64; min-height: 24px; text-align: center; }
         #qCaption { position: absolute; top: 6px; right: 10px; z-index: 7; font-size: 20px; color: #455a64; background: rgba(255,255,255,0.85); padding: 2px 10px; border-radius: 8px; }
         #lettersBox .on { background: #1565c0; color: #fff; }
         .kb-shift.on { background: #90caf9; border-color: #1565c0; } /* [אנגלית] מקש אות גדולה פעיל */
@@ -634,7 +646,7 @@
                         <label for="agMaxGap">שקט שנחשב סוף דיבור (שניות)</label><input type="number" id="agMaxGap" min="0" max="10" step="0.1">
                         <label for="agJoin">לחבר שורות עד סימן פיסוק</label><input type="checkbox" id="agJoin" style="width:28px;height:28px;">
                         <label for="agType">סוג תרגיל לסצנות חדשות</label>
-                        <select id="agType"><option value="mixed">🎲 שאלות מעורבות</option><option value="firstletter">🔤 באיזו אות מתחיל</option><option value="heard">👂 מה שמעת</option><option value="meaning">💬 מה זה אומר</option><option value="traceletter">✍️ כתיבת אות</option><option value="typing">⌨️ הקלדה</option><option value="tracing">✏️ טרייסינג</option><option value="freewrite">✍️ כתיבה חופשית</option><option value="vector">✈️ אותיות עם נקודת התחלה</option></select>
+                        <select id="agType"><option value="mixed">🎲 שאלות מעורבות</option><option value="phrase">🎬 סצנה ומשפט</option><option value="firstletter">🔤 באיזו אות מתחיל</option><option value="heard">👂 מה שמעת</option><option value="meaning">💬 מה זה אומר</option><option value="traceletter">✍️ כתיבת אות</option><option value="typing">⌨️ הקלדה</option><option value="tracing">✏️ טרייסינג</option><option value="freewrite">✍️ כתיבה חופשית</option><option value="vector">✈️ אותיות עם נקודת התחלה</option></select>
                         <label for="agShow">סצנות חדשות יהיו</label>
                         <select id="agShow"><option value="off">כבויות (לבחירה שלי)</option><option value="on">פעילות</option></select>
                     </div>
@@ -696,6 +708,7 @@
                         <div style="margin-top: 8px;"><input type="radio" name="taskType" id="typeFirst" value="firstletter"> <label for="typeFirst">🔤 באיזו אות מתחיל</label></div>
                         <div style="margin-top: 8px;"><input type="radio" name="taskType" id="typeHeard" value="heard"> <label for="typeHeard">👂 מה שמעת</label></div>
                         <div style="margin-top: 8px;"><input type="radio" name="taskType" id="typeMeaning" value="meaning"> <label for="typeMeaning">💬 מה זה אומר</label></div>
+                        <div style="margin-top: 8px;"><input type="radio" name="taskType" id="typePhrase" value="phrase"> <label for="typePhrase">🎬 סצנה ומשפט (צריך תרגום)</label></div>
                         <div style="margin-top: 8px;"><input type="radio" name="taskType" id="typeTraceLetter" value="traceletter"> <label for="typeTraceLetter">✍️ כתיבת אות</label></div>
                     </div>
                     
@@ -721,7 +734,7 @@
                     <div style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; background: #fff; padding: 8px; border: 1px solid #ddd; border-radius: 8px;">
                         <span style="font-weight: bold;">החלף סוג תרגיל:</span>
                         <select id="bulkType" style="width: auto; margin-top: 0; padding: 8px;">
-                            <option value="mixed">🎲 שאלות מעורבות</option><option value="firstletter">🔤 באיזו אות מתחיל</option><option value="heard">👂 מה שמעת</option><option value="meaning">💬 מה זה אומר</option><option value="traceletter">✍️ כתיבת אות</option>
+                            <option value="mixed">🎲 שאלות מעורבות</option><option value="phrase">🎬 סצנה ומשפט</option><option value="firstletter">🔤 באיזו אות מתחיל</option><option value="heard">👂 מה שמעת</option><option value="meaning">💬 מה זה אומר</option><option value="traceletter">✍️ כתיבת אות</option>
                             <option value="typing">⌨️ הקלדה</option>
                             <option value="tracing">✏️ טרייסינג</option>
                             <option value="freewrite">✍️ כתיבה חופשית</option>
@@ -1484,6 +1497,7 @@
             const idx = scenes.findIndex(s => s.id === sceneObj.id);
             if (idx > -1) {
                 const old = scenes[idx]; // [אנגלית] שומרים את המילה שנבחרה לשאלה אם היא עדיין במשפט
+                if (old.he && old.text === text) sceneObj.he = old.he; // התרגום נשמר כל עוד המשפט לא השתנה
                 if (old.qword && sceneWordList(text).some(w => w.toLowerCase() === old.qword.toLowerCase())) { sceneObj.qword = old.qword; if (old.qhe) sceneObj.qhe = old.qhe; }
                 scenes[idx] = sceneObj;
             }
@@ -1917,7 +1931,8 @@
         const qExpected = (q && type === baseType) ? setupQuestion(q) : null;
         if (qExpected && currentRecord) { currentRecord.expected = qExpected; currentRecord.sentence = scene.text; saveRecord(); }
 
-        if (type === 'firstletter' || type === 'heard' || type === 'meaning') {
+        if (type === 'firstletter' || type === 'heard' || type === 'meaning' || type === 'phrase') {
+            if (type === 'phrase') document.getElementById('btnPlayAudio').classList.add('hidden'); // יש כפתור "נגן שוב את הסצנה" בתוך התרגיל
             faded.classList.add('hidden');
             canvasEl.classList.add('hidden');
             typedEl.classList.add('hidden');
@@ -1928,7 +1943,7 @@
             keyboardEl.classList.add('hidden');
             appContainer.classList.remove('typing-task');
             areaEl.classList.remove('tracing-mode');
-            areaEl.style.height = '300px';
+            areaEl.style.height = type === 'phrase' ? '380px' : '300px';
             setTimeout(layoutGame, 50);
         } else if (type === 'tracing' || type === 'traceletter') {
             // [תיקון 10] הטקסט נשמר כאן, ו-fitFadedText בונה ממנו שורה אחת או שתיים בגודל הגדול ביותר שנכנס
@@ -2219,7 +2234,7 @@
         const scene = getActiveScenes()[currentGameIndex];
         const type = currentTaskType();
 
-        if (type === 'firstletter' || type === 'heard' || type === 'meaning') return; // [אנגלית] עונים בלחיצה על תשובה
+        if (type === 'firstletter' || type === 'heard' || type === 'meaning' || type === 'phrase') return; // [אנגלית] עונים בלחיצה על תשובה
         if (type === 'tracing' || type === 'traceletter') {
             const ok = validateTracing();
             recordAttempt({ ok: ok, img: practice ? null : captureCanvasImage(), practice: !!practice });
@@ -3083,6 +3098,7 @@
     }
     // סוג השאלה בפועל: "מעורב" מתחלף בין הסוגים, וסוג שאין לו מילה מתאימה עובר לסוג אחר
     function resolveQ(scene, type) {
+        if (type === 'phrase') return phraseHe(scene) ? { type: 'phrase', word: scene.text } : null; // "סצנה ומשפט" דורש תרגום
         let order;
         if (type === 'mixed') {
             const k = hashStr(String(scene.id)) % Q_TYPES.length;
@@ -3093,7 +3109,7 @@
         for (const t of order) { const w = pickQWord(scene, t); if (w) return { type: t, word: w }; }
         return null;
     }
-    function isQType(t) { return t === 'mixed' || Q_TYPES.indexOf(t) >= 0; }
+    function isQType(t) { return t === 'mixed' || t === 'phrase' || Q_TYPES.indexOf(t) >= 0; }
 
     // ----- הקראת מילה באנגלית (קול הדפדפן) -----
     function speakEn(text) {
@@ -3111,6 +3127,7 @@
     // ----- מסך השאלה -----
     let activeQ = null; // { type, word, answer }
     function hideQPanel() {
+        stopPhraseRec(); stopPhraseReplay();
         const p = document.getElementById('qPanel'); if (p) { p.classList.add('hidden'); p.innerHTML = ''; }
         const c = document.getElementById('qCaption'); if (c) c.classList.add('hidden');
     }
@@ -3203,6 +3220,7 @@
             const sc = getActiveScenes()[currentGameIndex];
             q.he = (sc && sc.qword && sc.qword === q.word && sc.qhe) || dictLookup(q.word);
         }
+        if (q.type === 'phrase') { renderPhraseGuess(q); return q.word; }
         if (q.type === 'traceletter') return q.word[0].toUpperCase() + ' ' + q.word[0].toLowerCase() + '  (' + q.word + ')';
         renderQPanel(q);
         if (q.type !== 'meaning') setTimeout(() => { if (activeQ === q) speakEn(q.word); }, 350);
@@ -3211,10 +3229,180 @@
         return q.word;
     }
 
+
+    // ================= [אנגלית] תרגיל "סצנה ומשפט": ניחוש המשמעות, לימוד המשפט, חזרה בקול =================
+    const PHRASE_FALLBACK_HE = ['בואו נלך מכאן', 'אני לא יודע מה לעשות', 'תודה רבה לך', 'זה לא היה אני', 'איפה כולם?', 'חכו לי רגע'];
+    let phraseTimer = null;   // ניגון חוזר של הסצנה
+    let phraseRec = null;     // זיהוי דיבור פעיל
+    function phraseHe(s) { return (s && s.he) ? String(s.he).trim() : ''; }
+    function stopPhraseReplay() {
+        if (phraseTimer) { clearInterval(phraseTimer); phraseTimer = null; pauseVideo(); }
+    }
+    function stopPhraseRec() {
+        if (phraseRec) { try { phraseRec.onresult = phraseRec.onerror = phraseRec.onend = null; phraseRec.abort(); } catch (e) {} phraseRec = null; }
+    }
+    function replayPhraseScene() {
+        const sc = getActiveScenes()[currentGameIndex];
+        if (!sc) return;
+        stopPhraseRec(); stopPhraseReplay();
+        try { speechSynthesis.cancel(); } catch (e) {}
+        seekTo(sc.start);
+        playVideo();
+        const until = Date.now() + (sc.end - sc.start + 3) * 1000; // רשת ביטחון אם הסרטון לא מתקדם
+        phraseTimer = setInterval(() => {
+            if (getCurrentTime() >= sc.end + 0.25 || Date.now() > until) stopPhraseReplay();
+        }, 100);
+    }
+    function phraseWords(t) { return (String(t || '').toLowerCase().replace(/[’']/g, '').match(/[a-z0-9]+/g) || []); }
+    // איזה חלק ממילות המשפט זוהה בדיבור של הילד (0 עד 1), לפי הזיהוי הטוב ביותר
+    function phraseScore(target, alternatives) {
+        const want = phraseWords(target);
+        if (!want.length) return 1;
+        let best = 0;
+        alternatives.forEach(alt => {
+            const got = phraseWords(alt);
+            let hit = 0;
+            const pool = got.slice();
+            want.forEach(w => { const i = pool.indexOf(w); if (i >= 0) { hit++; pool.splice(i, 1); } });
+            best = Math.max(best, hit / want.length);
+        });
+        return best;
+    }
+    function phraseOptions(sc) {
+        const right = phraseHe(sc);
+        let pool = Array.from(new Set(scenes.filter(x => x.id !== sc.id).map(phraseHe).filter(h => h && h !== right)));
+        if (pool.length < 2) pool = pool.concat(PHRASE_FALLBACK_HE.filter(h => h !== right && pool.indexOf(h) < 0));
+        // מעדיפים תשובות שגויות באורך דומה, כדי שהאורך לא יסגיר את התשובה
+        pool.sort((a, b) => Math.abs(a.length - right.length) - Math.abs(b.length - right.length));
+        const wrong = shuffle(pool.slice(0, 6)).slice(0, 2);
+        return shuffle([right].concat(wrong)).map(x => ({ label: x, ok: x === right }));
+    }
+    const PHRASE_REPLAY_BTN = '<button type="button" class="btn-nav ph-btn" onclick="replayPhraseScene()">🔁 נגן שוב את הסצנה</button>';
+    // שלב 1: מה נאמר בסצנה? שלוש אפשרויות בעברית
+    function renderPhraseGuess(q) {
+        const sc = getActiveScenes()[currentGameIndex];
+        const p = document.getElementById('qPanel');
+        const opts = phraseOptions(sc);
+        p.innerHTML = '<div class="q-title">מה נאמר בסצנה?</div>' +
+            '<div class="ph-opts">' + opts.map((o, i) => '<button type="button" class="q-opt q-he ph-opt" data-i="' + i + '" dir="rtl">' + escapeHtml(o.label) + '</button>').join('') + '</div>' +
+            '<div>' + PHRASE_REPLAY_BTN + '</div>';
+        p.querySelectorAll('.ph-opt').forEach(b => b.addEventListener('click', () => {
+            if (activeQ !== q || b.disabled) return;
+            const o = opts[+b.dataset.i];
+            recordAttempt({ ok: o.ok, choice: o.label });
+            if (o.ok) {
+                b.classList.add('q-right');
+                p.querySelectorAll('.ph-opt').forEach(x => { x.disabled = true; });
+                setTimeout(() => { if (activeQ === q) renderPhraseLearn(q); }, 700);
+            } else { b.classList.add('q-wrong'); b.disabled = true; }
+        }));
+        p.classList.remove('hidden');
+    }
+    // שלב 2 ו-3: המשפט באנגלית (לחיצה על מילה משמיעה אותה), התרגום, וחזרה בקול
+    function renderPhraseLearn(q) {
+        const sc = getActiveScenes()[currentGameIndex];
+        const p = document.getElementById('qPanel');
+        stopPhraseReplay();
+        q.stage = 'learn'; q.tries = 0;
+        const parts = sc.text.split(/(\s+)/).map(tok => {
+            const w = tok.replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, '');
+            return (/\S/.test(tok) && w) ? '<span class="ph-word" data-w="' + escapeHtml(w) + '">' + escapeHtml(tok) + '</span>' : escapeHtml(tok);
+        }).join('');
+        const canRec = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+        p.innerHTML = '<div class="ph-sentence" dir="ltr">' + parts + '</div>' +
+            '<div class="ph-he" dir="rtl">' + escapeHtml(phraseHe(sc)) + '</div>' +
+            '<div class="ph-row">' + PHRASE_REPLAY_BTN +
+            '<button type="button" class="btn-nav ph-btn" id="phSayAll">🔊 המשפט לאט</button></div>' +
+            '<div class="ph-row"><button type="button" class="btn-success ph-btn ph-mic" id="phMic">' + (canRec ? '🎤 עכשיו תגיד את המשפט' : '✔ אמרתי את המשפט') + '</button>' +
+            '<button type="button" class="btn-nav ph-btn hidden" id="phGoOn">המשך ▶</button></div>' +
+            '<div class="ph-status" id="phStatus">לחץ על מילה כדי לשמוע אותה</div>';
+        p.querySelectorAll('.ph-word').forEach(el => el.addEventListener('click', () => {
+            stopPhraseReplay();
+            p.querySelectorAll('.ph-word.on').forEach(x => x.classList.remove('on'));
+            el.classList.add('on');
+            speakEn(el.dataset.w);
+        }));
+        document.getElementById('phSayAll').addEventListener('click', () => { stopPhraseReplay(); speakEn(sc.text); });
+        document.getElementById('phGoOn').addEventListener('click', () => finishPhrase(q, false));
+        document.getElementById('phMic').addEventListener('click', () => { if (canRec) listenPhrase(q, sc); else finishPhrase(q, true); });
+    }
+    function phraseStatus(msg, color) {
+        const el = document.getElementById('phStatus');
+        if (el) { el.textContent = msg; el.style.color = color || '#455a64'; }
+    }
+    function phraseTryFailed(q, msg) {
+        q.tries++;
+        phraseStatus(msg + (q.tries >= 3 ? ' אפשר גם להמשיך.' : ' נסה שוב.'), '#e53935');
+        if (q.tries >= 3) { const g = document.getElementById('phGoOn'); if (g) g.classList.remove('hidden'); }
+    }
+    function listenPhrase(q, sc) {
+        if (activeQ !== q || q.done || phraseRec) return;
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        stopPhraseReplay();
+        try { speechSynthesis.cancel(); } catch (e) {}
+        let rec;
+        try { rec = new SR(); } catch (e) { finishPhrase(q, true); return; }
+        phraseRec = rec;
+        rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 5; rec.continuous = false;
+        const mic = document.getElementById('phMic');
+        if (mic) mic.classList.add('ph-listening');
+        phraseStatus('🎤 מקשיב... תגיד את המשפט', '#1565c0');
+        let got = false;
+        const done = () => { phraseRec = null; const m = document.getElementById('phMic'); if (m) m.classList.remove('ph-listening'); };
+        rec.onresult = (ev) => {
+            got = true;
+            const alts = [];
+            for (let i = 0; i < ev.results.length; i++) for (let j = 0; j < ev.results[i].length; j++) alts.push(ev.results[i][j].transcript);
+            const score = phraseScore(sc.text, alts);
+            const ok = score >= 0.6; // בדיקה סלחנית: מספיק שרוב המילים זוהו
+            recordAttempt({ ok: ok, said: alts[0] || '' });
+            done();
+            if (activeQ !== q) return;
+            if (ok) { phraseStatus('מצוין! 🎉', '#2e7d32'); finishPhrase(q, true); }
+            else phraseTryFailed(q, 'שמעתי: "' + (alts[0] || '') + '".');
+        };
+        rec.onerror = (ev) => {
+            if (got) return;
+            got = true; done();
+            if (activeQ !== q) return;
+            if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')) {
+                // אין הרשאה למיקרופון: ממשיכים עם אישור עצמי
+                phraseStatus('אין גישה למיקרופון. אמור את המשפט ולחץ "המשך".', '#e53935');
+                const g = document.getElementById('phGoOn'); if (g) g.classList.remove('hidden');
+            } else phraseTryFailed(q, 'לא שמעתי.');
+        };
+        rec.onend = () => { if (got) return; got = true; done(); if (activeQ === q) phraseTryFailed(q, 'לא שמעתי.'); };
+        try { rec.start(); } catch (e) { done(); phraseTryFailed(q, 'המיקרופון לא נפתח.'); }
+    }
+    function finishPhrase(q, passed) {
+        if (activeQ !== q || q.done) return;
+        q.done = true;
+        stopPhraseRec(); stopPhraseReplay();
+        finishRecord(passed ? 'correct' : 'skipped');
+        const sc = getActiveScenes()[currentGameIndex];
+        if (sc) verifyPassedFor = sc.id;
+        setTimeout(rewardAndPlayFullVideo, passed ? 900 : 200);
+    }
+    // רשימת הסצנות: התרגום לעברית של המשפט
+    function editPhraseHe(id) {
+        const s = scenes.find(x => x.id === id);
+        if (!s) return;
+        const h = prompt('התרגום לעברית של המשפט:\n' + s.text, s.he || '');
+        if (h === null) return;
+        if (h.trim()) s.he = h.trim(); else delete s.he;
+        saveData();
+    }
+
     // ----- רשימת הסצנות: איזו מילה תופיע בשאלה, ואפשרות לבחור אחרת -----
     function qWordInfoHtml(s) {
         const t = sceneType(s);
         if (!isQType(t)) return '';
+        if (t === 'phrase') {
+            const he = phraseHe(s);
+            return '<div style="font-size:14px; color:#455a64; margin-top:3px;">🎯 תרגום: ' +
+                (he ? '<b>' + escapeHtml(he) + '</b>' : '<span style="color:#e53935;">אין תרגום, הסצנה לא תופיע במשחק</span>') +
+                ' <button class="btn-nav btn-small" style="padding:2px 8px; font-size:13px;" onclick="editPhraseHe(' + s.id + ')">' + (he ? 'שנה' : 'הוסף תרגום') + '</button></div>';
+        }
         const q = resolveQ(s, t);
         const shown = q ? TYPE_LABEL[q.type] + ' · <b dir="ltr">' + escapeHtml(q.word) + '</b>'
             : '<span style="color:#e53935;">' + (t === 'mixed' ? 'אין מילה מתאימה, יוצג טרייסינג של המשפט' : 'אין מילה מתאימה, הסצנה לא תופיע במשחק') + '</span>';
@@ -3240,12 +3428,12 @@
 
     // ================= [תיקון 27] סוגי תרגיל: הקלדה / טרייסינג / כתיבה חופשית =================
     const TYPE_LABEL = { typing: '⌨️ הקלדה', tracing: '✏️ טרייסינג', freewrite: '✍️ כתיבה חופשית', vector: '✈️ אותיות עם נקודת התחלה',
-        mixed: '🎲 שאלות מעורבות', firstletter: '🔤 באיזו אות מתחיל', heard: '👂 מה שמעת', meaning: '💬 מה זה אומר', traceletter: '✍️ כתיבת אות' };
+        phrase: '🎬 סצנה ומשפט', mixed: '🎲 שאלות מעורבות', firstletter: '🔤 באיזו אות מתחיל', heard: '👂 מה שמעת', meaning: '💬 מה זה אומר', traceletter: '✍️ כתיבת אות' };
     // סצנות ישנות נשמרו עם tracing בלבד, לכן הסוג נגזר ממנו כשאין שדה type
     function sceneType(s) { return s.type || (s.tracing ? 'tracing' : 'typing'); }
     function setSceneType(s, type) { s.type = type; s.tracing = (type === 'tracing'); }
     function typeOptionsHtml(sel) {
-        return ['mixed', 'firstletter', 'heard', 'meaning', 'traceletter', 'typing', 'tracing', 'freewrite', 'vector'].map(v => `<option value="${v}" ${v === sel ? 'selected' : ''}>${TYPE_LABEL[v]}</option>`).join('');
+        return ['phrase', 'mixed', 'firstletter', 'heard', 'meaning', 'traceletter', 'typing', 'tracing', 'freewrite', 'vector'].map(v => `<option value="${v}" ${v === sel ? 'selected' : ''}>${TYPE_LABEL[v]}</option>`).join('');
     }
     function setSceneTypeById(id, type) {
         const s = scenes.find(x => x.id === id);
@@ -3625,6 +3813,7 @@
             case 'self-correct': return { k: 'good', label: '✔ הילד סימן: כתבתי נכון' };
             case 'self-wrong': return { k: 'bad', label: '✘ הילד סימן: לא נכון' };
             case 'reported': return { k: 'flag', label: '🚩 דווח על טעות' };
+            case 'skipped': return { k: 'none', label: '➡ המשיך בלי שהדיבור זוהה' }; // [אנגלית] סצנה ומשפט
             default: return { k: 'none', label: '⏸ לא הסתיים' };
         }
     }
@@ -3636,6 +3825,7 @@
         h += '<div style="font-size:14px;color:#607d8b;">' + (TYPE_LABEL[r.type] || '') + (attempts.length ? ' · ניסיונות: ' + attempts.length : '') + (r.hints ? ' · 💡 רמזים: ' + r.hints : '') + '</div>';
         attempts.forEach(a => {
             if (a.typed !== undefined) h += '<div class="rep-attempt">' + (a.ok ? '✔' : '✘') + ' הילד כתב: "' + escapeHtml(a.typed) + '"</div>';
+            if (a.said !== undefined) h += '<div class="rep-attempt">' + (a.ok ? '✔' : '✘') + ' הילד אמר: "' + escapeHtml(a.said) + '"</div>'; // [אנגלית]
             if (a.choice !== undefined) h += '<div class="rep-attempt">' + (a.ok ? '✔' : '✘') + ' הילד בחר: "' + escapeHtml(a.choice) + '"</div>'; // [אנגלית]
         });
         if (r.verifyDiff) h += '<div class="rep-attempt">🔎 הילד סימן הבדל מהכתובית הצרובה' + (r.verify === 'same' ? ' ואז תיקן ואישר' : '') + '</div>';
