@@ -298,6 +298,13 @@
         .q-opt.q-right { background: #43a047; border-color: #2e7d32; color: #fff; }
         .q-opt.q-wrong { background: #ffcdd2; border-color: #e53935; color: #b71c1c; animation: qshake 0.4s; }
         @keyframes qshake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+        /* [אנגלית] מספור הסצנות הפעילות */
+        .asb-nums { display: flex; flex-wrap: wrap; gap: 5px; max-height: 96px; overflow-y: auto; }
+        .asb-num { min-width: 38px; height: 34px; padding: 0 6px; border-radius: 8px; border: 1px solid #90caf9; background: #e3f2fd; color: #0d47a1; font-size: 16px; font-weight: bold; cursor: pointer; margin: 0; }
+        .asb-badge { background: #e8f5e9; color: #2e7d32; border-radius: 8px; padding: 1px 8px; font-size: 14px; font-weight: bold; }
+        .scene-flash { animation: sceneflash 1.6s; }
+        @keyframes sceneflash { 0%, 60% { background: #fff59d; box-shadow: 0 0 0 3px #f9a825; } 100% { box-shadow: none; } }
+        .ph-word.heard { background: #c8e6c9; border-bottom-color: #2e7d32; color: #1b5e20; }
         /* [אנגלית] סצנה ומשפט */
         .ph-opts { display: flex; flex-direction: column; gap: 8px; width: min(92%, 640px); }
         .ph-opt { font-size: clamp(20px, 2.6vw, 28px) !important; min-width: 0; padding: 8px 14px; text-align: center; }
@@ -770,6 +777,9 @@
                     </div>
 
                     <label style="display:block; margin-bottom: 12px; cursor: pointer;"><input type="checkbox" id="chkOnlyReported" onchange="renderScenes()" style="transform: scale(1.4); margin-left: 8px;"> הצג רק סצנות שדווחו 🚩 <span id="reportedCount"></span></label>
+
+                    <!-- [אנגלית] הסצנות הפעילות, ממוספרות לפי הסדר במשחק. לחיצה על מספר קופצת לסצנה ברשימה -->
+                    <div id="activeScenesBar" style="margin-bottom: 10px; background: #fff; padding: 8px; border: 1px solid #ddd; border-radius: 8px;"></div>
 
                     <div id="scenesListContainer">
                         <ul id="scenesList"></ul>
@@ -1630,6 +1640,17 @@
         return String(str).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
     }
 
+    // [אנגלית] קפיצה לסצנה ברשימה (מהמספרים של הסצנות הפעילות)
+    function jumpToScene(id) {
+        const box = document.getElementById('chkOnlyReported');
+        const sel = 'scene-li-' + String(id).replace('.', '_');
+        if (!document.getElementById(sel) && box && box.checked) { box.checked = false; renderScenes(); }
+        const li = document.getElementById(sel);
+        if (!li) return;
+        li.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        li.classList.remove('scene-flash'); void li.offsetWidth; li.classList.add('scene-flash');
+    }
+
     function renderScenes() {
         const ul = document.getElementById('scenesList');
         const onlyReportedBox = document.getElementById('chkOnlyReported');
@@ -1639,9 +1660,20 @@
         if (countEl) countEl.innerText = reportedTotal ? '(' + reportedTotal + ')' : '';
 
         ul.innerHTML = '';
+        // [אנגלית] מספור הסצנות הפעילות לפי הסדר שבו הן מופיעות במשחק
+        const inGame = scenes.filter(x => x.show && !qSkipped(x)).sort((a, b) => a.start - b.start);
+        const gameNo = new Map(inGame.map((x, k) => [x.id, k + 1]));
+        const waiting = scenes.filter(x => x.show && qSkipped(x)).length;
+        const bar = document.getElementById('activeScenesBar');
+        if (bar) {
+            bar.innerHTML = '<div style="font-weight:bold; margin-bottom:6px;">▶ סצנות פעילות במשחק: ' + inGame.length + ' מתוך ' + scenes.length +
+                (waiting ? ' <span style="color:#e53935; font-weight:normal;">(עוד ' + waiting + ' מסומנות כפעילות אבל לא יופיעו, כי חסר להן תרגום או מילה מתאימה)</span>' : '') + '</div>' +
+                '<div class="asb-nums">' + inGame.map((x, k) => '<button type="button" class="asb-num" title="' + escapeHtml(x.text) + '" onclick="jumpToScene(' + x.id + ')">' + (k + 1) + '</button>').join('') + '</div>';
+        }
         scenes.forEach((s, i) => {
             if (onlyReported && !(s.reportCount > 0)) return;
             const li = document.createElement('li');
+            li.id = 'scene-li-' + String(s.id).replace('.', '_');
             const reported = s.reportCount > 0;
             if (reported) li.style.background = '#fff3e0';
 
@@ -1657,7 +1689,7 @@
 
             li.innerHTML = `<div style="display: flex; justify-content: space-between; align-items: start;">
                                 <div>
-                                    <strong>סצנה ${i+1}:</strong> ${formatTimePrecise(s.start)} - ${formatTimePrecise(s.end)}<br> 
+                                    <strong>סצנה ${i+1}:</strong> ${formatTimePrecise(s.start)} - ${formatTimePrecise(s.end)}${gameNo.has(s.id) ? ' <span class="asb-badge">▶ ' + gameNo.get(s.id) + ' במשחק</span>' : ''}<br> 
                                     <span class="scene-words" style="font-size:18px;">${sceneWordsHtml(s)}</span> <br> 
                                     <select onchange="setSceneTypeById(${s.id}, this.value)" style="width:auto; margin-top:2px; padding:3px 6px; font-size:14px;">${typeOptionsHtml(sceneType(s))}</select>
                                     ${qWordInfoHtml(s)}
@@ -3274,6 +3306,20 @@
         });
         return best;
     }
+    // צובע במשפט את המילים שכבר נקלטו בדיבור, לפי הסדר. מחזיר כמה מילים נצבעו
+    function paintHeardWords(alternatives) {
+        const spans = Array.from(document.querySelectorAll('#qPanel .ph-word'));
+        const want = spans.map(el => phraseWords(el.dataset.w).join(''));
+        let best = [];
+        alternatives.forEach(alt => {
+            const pool = phraseWords(alt);
+            const hit = [];
+            want.forEach((w, i) => { const k = pool.indexOf(w); if (w && k >= 0) { hit.push(i); pool.splice(k, 1); } });
+            if (hit.length > best.length) best = hit;
+        });
+        best.forEach(i => { spans[i].classList.remove('on'); spans[i].classList.add('heard'); }); // מילה שנצבעה נשארת צבועה
+        return document.querySelectorAll('#qPanel .ph-word.heard').length;
+    }
     function phraseOptions(sc) {
         const right = phraseHe(sc);
         let pool = Array.from(new Set(scenes.filter(x => x.id !== sc.id).map(phraseHe).filter(h => h && h !== right)));
@@ -3349,23 +3395,33 @@
         let rec;
         try { rec = new SR(); } catch (e) { finishPhrase(q, true); return; }
         phraseRec = rec;
-        rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 5; rec.continuous = false;
+        rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false; // תוצאות ביניים: לצביעת המילים תוך כדי דיבור
+        document.querySelectorAll('#qPanel .ph-word').forEach(el => el.classList.remove('heard', 'on'));
         const mic = document.getElementById('phMic');
         if (mic) mic.classList.add('ph-listening');
         phraseStatus('🎤 מקשיב... תגיד את המשפט', '#1565c0');
         let got = false;
         const done = () => { phraseRec = null; const m = document.getElementById('phMic'); if (m) m.classList.remove('ph-listening'); };
-        rec.onresult = (ev) => {
+        let lastAlts = [];
+        const judge = (alts) => {
             got = true;
-            const alts = [];
-            for (let i = 0; i < ev.results.length; i++) for (let j = 0; j < ev.results[i].length; j++) alts.push(ev.results[i][j].transcript);
-            const score = phraseScore(sc.text, alts);
-            const ok = score >= 0.6; // בדיקה סלחנית: מספיק שרוב המילים זוהו
+            const ok = phraseScore(sc.text, alts) >= 0.6; // בדיקה סלחנית: מספיק שרוב המילים זוהו
             recordAttempt({ ok: ok, said: alts[0] || '' });
             done();
             if (activeQ !== q) return;
             if (ok) { phraseStatus('מצוין! 🎉', '#2e7d32'); finishPhrase(q, true); }
             else phraseTryFailed(q, 'שמעתי: "' + (alts[0] || '') + '".');
+        };
+        rec.onresult = (ev) => {
+            if (activeQ !== q || got) return;
+            const alts = []; let final = false;
+            for (let i = 0; i < ev.results.length; i++) {
+                if (ev.results[i].isFinal) final = true;
+                for (let j = 0; j < ev.results[i].length; j++) alts.push(ev.results[i][j].transcript);
+            }
+            lastAlts = alts;
+            paintHeardWords(alts);
+            if (final) judge(alts); // אחרת הילד עדיין מדבר
         };
         rec.onerror = (ev) => {
             if (got) return;
@@ -3377,7 +3433,11 @@
                 const g = document.getElementById('phGoOn'); if (g) g.classList.remove('hidden');
             } else phraseTryFailed(q, 'לא שמעתי.');
         };
-        rec.onend = () => { if (got) return; got = true; done(); if (activeQ === q) phraseTryFailed(q, 'לא שמעתי.'); };
+        rec.onend = () => {
+            if (got) return;
+            if (lastAlts.length) { judge(lastAlts); return; } // הזיהוי נסגר בלי תוצאה סופית: בודקים את מה שנקלט
+            got = true; done(); if (activeQ === q) phraseTryFailed(q, 'לא שמעתי.');
+        };
         try { rec.start(); } catch (e) { done(); phraseTryFailed(q, 'המיקרופון לא נפתח.'); }
     }
     function finishPhrase(q, passed) {
