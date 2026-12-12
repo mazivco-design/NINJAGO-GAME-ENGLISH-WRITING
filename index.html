@@ -313,6 +313,13 @@
         .ph-word.on { background: #fff59d; border-bottom-color: #f9a825; }
         .ph-he { font-size: clamp(20px, 2.6vw, 28px); color: #1565c0; text-align: center; }
         .ph-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        /* [אנגלית] מצב קל של "סצנה ומשפט": כפתור הקראה ליד כל תשובה, ומילת המפתח מודגשת */
+        .ph-opt-row { display: flex; gap: 8px; align-items: stretch; }
+        .ph-opt-row .ph-opt { flex: 1; }
+        .ph-say { flex: none; width: 64px; font-size: 28px; border-radius: 14px; border: 2px solid #90caf9; background: #e3f2fd; cursor: pointer; touch-action: manipulation; }
+        .ph-word.key { background: #ffe082; border-bottom: 4px solid #ff8f00; font-weight: bold; }
+        .ph-key-he { font-size: clamp(18px, 2.2vw, 24px); color: #e65100; text-align: center; }
+        .lvl-btns .btn-small.on { background: #1e88e5; color: #fff; }
         .ph-btn { font-size: 20px; padding: 8px 16px; margin: 0; }
         .ph-mic.ph-listening { background: #e53935; animation: phpulse 1s infinite; }
         @keyframes phpulse { 50% { opacity: 0.6; } }
@@ -758,6 +765,12 @@
                     <div style="margin-bottom: 12px; background: #fff; padding: 8px; border: 1px solid #ddd; border-radius: 8px;">
                         <button class="btn-action" style="margin:0;" onclick="autoPickPhrases()">🎬 הכן פעילות "סצנה ומשפט"</button>
                         <div style="font-size: 14px; color: #607d8b; margin-top: 4px;">בוחר לבד משפטים קצרים ושלמים מתוך הסצנות של הפרק, והופך רק אותם לפעילים במשחק.</div>
+                        <div class="lvl-btns" id="phraseLevelBox" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:8px;">
+                            <b>רמה:</b>
+                            <button class="btn-nav btn-small" data-lvl="easy" onclick="setPhraseLevel('easy')">🟢 קל</button>
+                            <button class="btn-nav btn-small" data-lvl="normal" onclick="setPhraseLevel('normal')">🔵 רגיל</button>
+                            <span style="font-size: 14px; color: #607d8b;">בקל: שתי תשובות עם הקראה, וחוזרים על מילה אחת מהמשפט.</span>
+                        </div>
                     </div>
 
                     <!-- [אנגלית] האותיות שהילד מכיר: שאלות "באיזו אות מתחיל" ו"כתיבת אות" משתמשות רק בהן -->
@@ -3274,6 +3287,75 @@
     let phraseTimer = null;   // ניגון חוזר של הסצנה
     let phraseRec = null;     // זיהוי דיבור פעיל
     function phraseHe(s) { return (s && s.he) ? String(s.he).trim() : ''; }
+    // [אנגלית] רמת התרגיל: קל (ברירת מחדל) או רגיל. נשמר ומסתנכרן
+    const PHRASE_LEVEL_KEY = 'ninjagoEnPhraseLevel';
+    function phraseEasy() { let v = ''; try { v = localStorage.getItem(PHRASE_LEVEL_KEY) || ''; } catch (e) {} return v !== 'normal'; }
+    function setPhraseLevel(v) {
+        try { localStorage.setItem(PHRASE_LEVEL_KEY, v === 'normal' ? 'normal' : 'easy'); } catch (e) {}
+        renderPhraseLevel();
+    }
+    function renderPhraseLevel() {
+        const easy = phraseEasy();
+        document.querySelectorAll('#phraseLevelBox [data-lvl]').forEach(b => b.classList.toggle('on', (b.dataset.lvl === 'easy') === easy));
+    }
+    window.renderPhraseLevel = renderPhraseLevel;
+    setTimeout(renderPhraseLevel, 0);
+    // מילת המפתח במצב קל: מילה אמיתית מהמשפט (לא מילת קישור או קריאה), עדיף מוכרת מהמילון וקצרה
+    function phraseKeyWord(sc) {
+        const words = sceneWordList(sc && sc.text);
+        let best = null, bestScore = -Infinity;
+        words.forEach((w, i) => {
+            const lw = w.toLowerCase();
+            if (lw.length < 3 || Q_STOP.has(lw) || PHRASE_FILLER.has(lw)) return;
+            let sc2 = 0;
+            if (dictLookup(lw)) sc2 += 3;
+            if (/^[A-Z]/.test(w) && i > 0) sc2 += 2;                // שם, למשל Kai או Lloyd
+            if (lw.length <= 6) sc2 += 2; else sc2 -= (lw.length - 6);
+            sc2 -= i * 0.01;                                        // בתיקו: המילה הראשונה
+            if (sc2 > bestScore) { bestScore = sc2; best = w; }
+        });
+        return best;
+    }
+    // האם הדיבור כולל את המילה (סלחני: גם מילה כמעט זהה למילים ארוכות)
+    function saidWord(word, alternatives) {
+        const want = phraseWords(word).join('');
+        if (!want) return true;
+        const close = (a, b) => {
+            if (a === b) return true;
+            if (want.length < 4 || Math.abs(a.length - b.length) > 1) return false;
+            let i = 0, j = 0, diff = 0;
+            while (i < a.length && j < b.length) {
+                if (a[i] === b[j]) { i++; j++; continue; }
+                if (++diff > 1) return false;
+                if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+            }
+            return diff + (a.length - i) + (b.length - j) <= 1;
+        };
+        return alternatives.some(alt => phraseWords(alt).some(g => close(g, want)) || phraseWords(alt).join('') === want);
+    }
+    // הקראה בעברית (לתשובות במצב קל)
+    function speakHe(text) {
+        try {
+            if (!('speechSynthesis' in window) || !text) return;
+            speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'he-IL'; u.rate = 0.9;
+            const v = speechSynthesis.getVoices().find(x => /^(he|iw)[-_]/i.test(x.lang));
+            if (v) u.voice = v;
+            speechSynthesis.speak(u);
+        } catch (e) {}
+    }
+    function speakEnSlow(text) {
+        try {
+            if (!('speechSynthesis' in window) || !text) return;
+            speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-US'; u.rate = 0.55;
+            const v = speechSynthesis.getVoices().find(x => /^en[-_]US/i.test(x.lang));
+            if (v) u.voice = v;
+            speechSynthesis.speak(u);
+        } catch (e) {}
+    }
     function stopPhraseReplay() {
         if (phraseTimer) { clearInterval(phraseTimer); phraseTimer = null; pauseVideo(); }
     }
@@ -3327,7 +3409,7 @@
         if (pool.length < 2) pool = pool.concat(PHRASE_FALLBACK_HE.filter(h => h !== right && pool.indexOf(h) < 0));
         // מעדיפים תשובות שגויות באורך דומה, כדי שהאורך לא יסגיר את התשובה
         pool.sort((a, b) => Math.abs(a.length - right.length) - Math.abs(b.length - right.length));
-        const wrong = shuffle(pool.slice(0, 6)).slice(0, 2);
+        const wrong = shuffle(pool.slice(0, 6)).slice(0, phraseEasy() ? 1 : 2);
         return shuffle([right].concat(wrong)).map(x => ({ label: x, ok: x === right }));
     }
     const PHRASE_REPLAY_BTN = '<button type="button" class="btn-nav ph-btn" onclick="replayPhraseScene()">🔁 נגן שוב את הסצנה</button>';
@@ -3336,9 +3418,15 @@
         const sc = getActiveScenes()[currentGameIndex];
         const p = document.getElementById('qPanel');
         const opts = phraseOptions(sc);
+        const easy = phraseEasy();
         p.innerHTML = '<div class="q-title">מה נאמר בסצנה?</div>' +
-            '<div class="ph-opts">' + opts.map((o, i) => '<button type="button" class="q-opt q-he ph-opt" data-i="' + i + '" dir="rtl">' + escapeHtml(o.label) + '</button>').join('') + '</div>' +
+            '<div class="ph-opts">' + opts.map((o, i) => {
+                const btn = '<button type="button" class="q-opt q-he ph-opt" data-i="' + i + '" dir="rtl">' + escapeHtml(o.label) + '</button>';
+                // במצב קל: כפתור רמקול שמקריא את התשובה, כדי שלא צריך לקרוא עברית
+                return easy ? '<div class="ph-opt-row" dir="rtl"><button type="button" class="ph-say" data-i="' + i + '" aria-label="הקרא">🔊</button>' + btn + '</div>' : btn;
+            }).join('') + '</div>' +
             '<div>' + PHRASE_REPLAY_BTN + '</div>';
+        p.querySelectorAll('.ph-say').forEach(b => b.addEventListener('click', () => { stopPhraseReplay(); speakHe(opts[+b.dataset.i].label); }));
         p.querySelectorAll('.ph-opt').forEach(b => b.addEventListener('click', () => {
             if (activeQ !== q || b.disabled) return;
             const o = opts[+b.dataset.i];
@@ -3362,13 +3450,27 @@
             return (/\S/.test(tok) && w) ? '<span class="ph-word" data-w="' + escapeHtml(w) + '">' + escapeHtml(tok) + '</span>' : escapeHtml(tok);
         }).join('');
         const canRec = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+        // במצב קל הילד חוזר רק על מילת המפתח, שמודגשת במשפט
+        const key = phraseEasy() ? phraseKeyWord(sc) : null;
+        q.key = key;
+        const keyHe = key ? dictLookup(key.toLowerCase()) : '';
         p.innerHTML = '<div class="ph-sentence" dir="ltr">' + parts + '</div>' +
             '<div class="ph-he" dir="rtl">' + escapeHtml(phraseHe(sc)) + '</div>' +
+            (key ? '<div class="ph-key-he" dir="rtl">המילה שלך: <b dir="ltr">' + escapeHtml(key) + '</b>' + (keyHe ? ' = ' + escapeHtml(keyHe) : '') + '</div>' : '') +
             '<div class="ph-row">' + PHRASE_REPLAY_BTN +
+            (key ? '<button type="button" class="btn-nav ph-btn" id="phSayKey">🔊 המילה לאט</button>' : '') +
             '<button type="button" class="btn-nav ph-btn" id="phSayAll">🔊 המשפט לאט</button></div>' +
-            '<div class="ph-row"><button type="button" class="btn-success ph-btn ph-mic" id="phMic">' + (canRec ? '🎤 עכשיו תגיד את המשפט' : '✔ אמרתי את המשפט') + '</button>' +
+            '<div class="ph-row"><button type="button" class="btn-success ph-btn ph-mic" id="phMic">' +
+            (key ? (canRec ? '🎤 עכשיו תגיד: <span dir="ltr">' + escapeHtml(key) + '</span>' : '✔ אמרתי את המילה') : (canRec ? '🎤 עכשיו תגיד את המשפט' : '✔ אמרתי את המשפט')) + '</button>' +
             '<button type="button" class="btn-nav ph-btn hidden" id="phGoOn">המשך ▶</button></div>' +
             '<div class="ph-status" id="phStatus">לחץ על מילה כדי לשמוע אותה</div>';
+        if (key) {
+            const kl = phraseWords(key).join('');
+            const ks = Array.from(p.querySelectorAll('.ph-word')).find(el => phraseWords(el.dataset.w).join('') === kl);
+            if (ks) ks.classList.add('key');
+            document.getElementById('phSayKey').addEventListener('click', () => { stopPhraseReplay(); speakEnSlow(key); });
+            setTimeout(() => { if (activeQ === q && !phraseRec) speakEnSlow(key); }, 500); // משמיעים את המילה לאט לפני שהוא מנסה
+        }
         p.querySelectorAll('.ph-word').forEach(el => el.addEventListener('click', () => {
             stopPhraseReplay();
             p.querySelectorAll('.ph-word.on').forEach(x => x.classList.remove('on'));
@@ -3400,13 +3502,14 @@
         document.querySelectorAll('#qPanel .ph-word').forEach(el => el.classList.remove('heard', 'on'));
         const mic = document.getElementById('phMic');
         if (mic) mic.classList.add('ph-listening');
-        phraseStatus('🎤 מקשיב... תגיד את המשפט', '#1565c0');
+        const key = q.key || null;
+        phraseStatus(key ? '🎤 מקשיב... תגיד: ' + key : '🎤 מקשיב... תגיד את המשפט', '#1565c0');
         let got = false;
         const done = () => { phraseRec = null; const m = document.getElementById('phMic'); if (m) m.classList.remove('ph-listening'); };
         let lastAlts = [];
         const judge = (alts) => {
             got = true;
-            const ok = phraseScore(sc.text, alts) >= 0.6; // בדיקה סלחנית: מספיק שרוב המילים זוהו
+            const ok = key ? saidWord(key, alts) : phraseScore(sc.text, alts) >= 0.6; // במצב קל: המילה עצמה. אחרת מספיק שרוב המילים זוהו
             recordAttempt({ ok: ok, said: alts[0] || '' });
             done();
             if (activeQ !== q) return;
@@ -3422,6 +3525,7 @@
             }
             lastAlts = alts;
             paintHeardWords(alts);
+            if (key && saidWord(key, alts)) { judge(alts); return; } // המילה נשמעה: לא מחכים לסוף
             if (final) judge(alts); // אחרת הילד עדיין מדבר
         };
         rec.onerror = (ev) => {
@@ -3430,7 +3534,7 @@
             if (activeQ !== q) return;
             if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')) {
                 // אין הרשאה למיקרופון: ממשיכים עם אישור עצמי
-                phraseStatus('אין גישה למיקרופון. אמור את המשפט ולחץ "המשך".', '#e53935');
+                phraseStatus('אין גישה למיקרופון. ' + (key ? 'אמור את המילה' : 'אמור את המשפט') + ' ולחץ "המשך".', '#e53935');
                 const g = document.getElementById('phGoOn'); if (g) g.classList.remove('hidden');
             } else phraseTryFailed(q, 'לא שמעתי.');
         };
@@ -3474,13 +3578,13 @@
             if (w.length > 7) score -= (w.length - 7);
         });
         if (/["“”]/.test(sc.text)) score -= 3;
-        score -= Math.abs(words.length - 4) * 0.5; // ארבע מילים זה האורך הנוח ביותר
+        score -= Math.abs(words.length - (phraseEasy() ? 3 : 4)) * (phraseEasy() ? 1 : 0.5); // במצב קל שלוש מילים, ברגיל ארבע
         return score;
     }
     // כפתור "הכן פעילות": בוחר משפטים מתאימים, הופך אותם לסצנה ומשפט ומפעיל רק אותם
     function autoPickPhrases() {
         // בכל חצי דקה של הפרק בוחרים את המשפט הפשוט ביותר, ושומרים על רווח של עשרים שניות לפחות בין משפטים
-        const sorted = scenes.filter(phraseFit).sort((a, b) => a.start - b.start);
+        const sorted = scenes.filter(sc => phraseFit(sc) && (!phraseEasy() || (phraseWords(sc.text).length <= 5 && phraseKeyWord(sc)))).sort((a, b) => a.start - b.start);
         const buckets = new Map();
         sorted.forEach(sc => {
             const k = Math.floor(sc.start / 30);
